@@ -1,4 +1,5 @@
 package com.ljyh.mei.ui.component.player.component
+import /*.*
 
 
 import android.os.Build
@@ -1099,7 +1100,7 @@ internal fun mainLyricAnchorOffset(
         is KaraokeLine -> line.syllables.joinToString("") { it.content }
         else -> ""
     }
-    val height = textMeasurer.measure(text.withSfProLyricDigits(), style.copy(lineHeight = 1.2.em),
+    val height = textMeasurer.measure(text, style.copy(lineHeight = 1.2.em),
         constraints = Constraints(maxWidth = textWidth)).size.height
     val topPadding = if (line is SyncedLine) 12.dp else 8.dp
     topPadding.toPx() + height * anchorFraction
