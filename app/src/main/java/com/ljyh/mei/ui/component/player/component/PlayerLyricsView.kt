@@ -430,7 +430,10 @@ internal fun PlayerLyricsView(
 
                             else -> false
                         }
-                    val isLineRightAligned = when (line) {
+                    val isLineRightAligned = if (!duetAlignmentEnabled) false else when (line) {
+                        is KaraokeLine -> remember { line.alignment == KaraokeAlignment.End }
+                        else -> false
+                    }
                     val isVisualRightAligned = remember(isLineRightAligned, isLineRtl) {
                         if (isLineRightAligned) !isLineRtl
                         else isLineRtl
