@@ -204,7 +204,7 @@ internal fun PlayerLyricsView(
         textMotion = TextMotion.Animated,
     ),
     textColor: Color = Color.White,
-    phoneticTextStyle: TextStyle = lyricPhoneticStyle(normalLineTextStyle),
+    phoneticTextStyle: TextStyle = normalLineTextStyle,
     blendMode: BlendMode = BlendMode.Plus,
     useBlurEffect: Boolean = true,
     showTranslation: Boolean = true,
@@ -591,8 +591,8 @@ internal fun PlayerLyricsView(
                                 val isLineRtl = remember(line.content) { line.content.isLyricRtl() }
                                 val displayLine = remember(line) {
                                     line.copy(
-                                        content = line.content.withSfProLyricDigits(),
-                                        translation = line.translation?.withSfProLyricDigits(),
+                                        content = line.content,
+                                        translation = line.translation,
                                     )
                                 }
                                 PlayerLyricsLineItem(
@@ -717,9 +717,9 @@ private fun LineSyncedPhoneticText(
     showTranslation: Boolean,
     showPhonetic: Boolean,
 ) {
-    val content = remember(line.syllables) { line.syllables.joinToString("") { it.content }.withSfProLyricDigits() }
-    val translation = remember(line.translation) { line.translation?.withSfProLyricDigits() }
-    val phonetic = remember(line.phonetic) { line.phonetic?.withSfProLyricDigits() }
+    val content = remember(line.syllables) { line.syllables.joinToString("") { it.content } }
+    val translation = remember(line.translation) { line.translation }
+    val phonetic = remember(line.phonetic) { line.phonetic }
     val textAlign = TextAlign.Start
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 16.dp),

@@ -158,8 +158,8 @@ internal fun preparePlayerKaraokeLine(
 private fun KaraokeLine.forPlayerDisplay(): KaraokeLine = when (this) {
     is KaraokeLine.MainKaraokeLine -> {
         val displaySyllables = playerDisplaySyllables()
-        val displayTranslation = translation?.withSfProLyricDigits()
-        val displayPhonetic = phonetic?.withSfProLyricDigits()
+        val displayTranslation = translation
+        val displayPhonetic = phonetic
         val displayAccompaniment = accompanimentLines?.map { it.forPlayerDisplay() }
         if (displaySyllables === syllables && displayTranslation == translation &&
             displayPhonetic == phonetic && displayAccompaniment == accompanimentLines
@@ -175,8 +175,8 @@ private fun KaraokeLine.forPlayerDisplay(): KaraokeLine = when (this) {
 
 private fun KaraokeLine.AccompanimentKaraokeLine.forPlayerDisplay(): KaraokeLine.AccompanimentKaraokeLine {
     val displaySyllables = playerDisplaySyllables()
-    val displayTranslation = translation?.withSfProLyricDigits()
-    val displayPhonetic = phonetic?.withSfProLyricDigits()
+    val displayTranslation = translation
+    val displayPhonetic = phonetic
     return if (displaySyllables === syllables && displayTranslation == translation && displayPhonetic == phonetic) this
     else copy(syllables = displaySyllables, translation = displayTranslation, phonetic = displayPhonetic)
 }
@@ -187,8 +187,8 @@ private fun KaraokeLine.playerDisplaySyllables(): List<KaraokeSyllable> {
     } else syllables
     var display: MutableList<KaraokeSyllable>? = null
     for ((index, syllable) in words.withIndex()) {
-        val content = syllable.content.withSfProLyricDigits()
-        val phonetic = syllable.phonetic?.withSfProLyricDigits()
+        val content = syllable.content
+        val phonetic = syllable.phonetic
         if (content == syllable.content && phonetic == syllable.phonetic) continue
         val updated = display ?: words.toMutableList().also { display = it }
         updated[index] = syllable.copy(content = content, phonetic = phonetic)
