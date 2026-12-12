@@ -1140,16 +1140,6 @@ class MusicService : MediaLibraryService(),
         scriptRuntime.setPlaybackKeepWarm(active)
     }
 
-    fun togglePlayPauseWithFade() {
-        val effectivelyPlaying = player.playWhenReady && !(::audioPlayer.isInitialized && audioPlayer.isPauseSmoothing())
-        if (effectivelyPlaying) {
-            if (!handleFadePlayWhenReady(false)) player.pause()
-        } else {
-            if (!player.playWhenReady && player.playbackState == Player.STATE_IDLE) player.prepare()
-            handleFadePlayWhenReady(true)
-            player.playWhenReady = true
-        }
-    }
 
     private fun handleFadePlayWhenReady(targetPlayWhenReady: Boolean): Boolean {
         if (!fadeOnPlayPause || !::audioPlayer.isInitialized || audioOutputMode == AudioOutputMode.UsbBitPerfect) return false

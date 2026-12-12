@@ -407,7 +407,6 @@ class PlayerConnection(
         }
     }
 
-    fun togglePlayPause() { service.togglePlayPauseWithFade() }
     fun dispose() {
         shuffleModeJob.cancel()
         previousPlaybackJob.cancel()
