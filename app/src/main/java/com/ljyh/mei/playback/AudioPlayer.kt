@@ -1,18 +1,19 @@
 package com.ljyh.mei.playback
 import android.animation.Animator
 import android.animation.ValueAnimator
-import android.view.animation.PathInterpolator
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import androidx.media3.common.Player
 class AudioPlayer(private val player: Player, private val shouldSuppressVolumeWrites: () -> Boolean = { false }) {
     private var volume = player.volume
     private var released = false
-    var volumeSmoothDuration: Long = 380L
+    var volumeSmoothDuration: Long = 900L
         set(value) { pauseSmoothValueAnimator.duration = value; startSmoothValueAnimator.duration = value; field = value }
     private fun setExoPlayerVolume(volume: Float) { if (!released && !shouldSuppressVolumeWrites()) player.volume = volume }
     private var pauseAnimationCancelled = false
     private var pendingPauseComplete: (() -> Unit)? = null
     private val pauseSmoothValueAnimator = ValueAnimator.ofFloat(1F, 0F).apply {
-        duration = volumeSmoothDuration; interpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
+        duration = volumeSmoothDuration; interpolator = DecelerateInterpolator(1.2f)
         addUpdateListener { volume = it.animatedValue as Float; try { setExoPlayerVolume(volume) } catch (_: Exception) { it.cancel() } }
         addListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(a: Animator) { pauseAnimationCancelled = false }
@@ -26,7 +27,7 @@ class AudioPlayer(private val player: Player, private val shouldSuppressVolumeWr
     }
     private var startAnimationCancelled = false
     private val startSmoothValueAnimator = ValueAnimator.ofFloat(0F, 1F).apply {
-        duration = volumeSmoothDuration; interpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
+        duration = volumeSmoothDuration; interpolator = AccelerateInterpolator(1.2f)
         addUpdateListener { volume = it.animatedValue as Float; try { setExoPlayerVolume(volume) } catch (_: Exception) { it.cancel() } }
         addListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(a: Animator) { startAnimationCancelled = false }

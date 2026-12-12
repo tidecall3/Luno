@@ -35,13 +35,13 @@ sealed interface VersionUpdateResult {
 
 /** Checks GitHub release assets off the Compose thread. */
 object VersionUpdateChecker {
-    private const val Repository = "MeiloX/MeiloX"
-    private val AcceptedRepositories = setOf(Repository, "NEORUAA/MeiloX")
+    private const val Repository = "tidecall3/Luno"
+    private val AcceptedRepositories = setOf(Repository)
     private const val RepositoryUrl = "https://github.com/$Repository"
     private const val ApiUrl = "https://api.github.com/repos/$Repository"
     private const val ReleasesEndpoint = "$ApiUrl/releases?per_page=100"
     private const val BetaReleaseEndpoint = "$ApiUrl/releases/tags/prerelease"
-    private const val WorkflowPath = ".github/workflows/main.yml"
+    private const val WorkflowPath = ".github/workflows/build-apk.yml"
     private const val RunsPerPage = 30
     private const val MaxRunPages = 2
     private const val MaxArtifactRequests = 5
