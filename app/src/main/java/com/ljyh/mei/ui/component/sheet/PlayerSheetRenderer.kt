@@ -171,10 +171,7 @@ internal class PlayerSheetLayers(
     private var motionGeometryVersion by mutableIntStateOf(0)
     private val cachedMotionFrame = derivedStateOf(structuralEqualityPolicy()) {
         motionGeometryVersion
-        if (closingDrag) {
-            playerClosingDragFrame(hostBounds, state.progress,
-                (state.expandedBound.value - state.collapsedBound.value) * hostDensity)
-        } else release.frame ?: motionPath.frame(state.progress, ::baseMotionFrame)
+        release.frame ?: motionPath.frame(state.progress, ::baseMotionFrame)
     }
     private val motionFrame get() = cachedMotionFrame.value
     val backgroundOffset get() = if (fixedSizeContent) {

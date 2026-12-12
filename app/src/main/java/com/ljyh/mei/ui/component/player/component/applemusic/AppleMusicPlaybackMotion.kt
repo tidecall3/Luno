@@ -77,12 +77,12 @@ internal fun playbackControlSymbol(
 
 @Composable
 internal fun AppleMusicPlayPauseIcon(systemName: String) {
-    AppleMusicPlayPauseMotionContent(systemName, size = 44.dp, tint = Color.White) { icon ->
+    AppleMusicPlayPauseMotionContent(systemName, size = 36.dp, tint = Color.White) { icon ->
         SfIcon(
             systemName = icon,
             contentDescription = null,
             tint = Color.White,
-            size = 44.dp,
+            size = 36.dp,
             modifier = if (icon == "play.fill") Modifier.offset(x = 2.dp) else Modifier,
         )
     }
@@ -312,7 +312,7 @@ internal class AppleMusicSkipMotion(initialClickCount: Int = 0) {
 internal fun AppleMusicSkipIcon(
     forward: Boolean,
     clickCount: Int,
-    size: Dp = 44.dp,
+    size: Dp = 38.dp,
     tint: Color = Color.White,
     weight: FontWeight = FontWeight.Normal,
 ) {

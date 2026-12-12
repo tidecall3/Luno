@@ -664,10 +664,10 @@ fun AppleMusicPlayer(
                 mediaMetadata?.let { metadata ->
                     if (showAlbumInfo) {
                         val albumTitleStyle = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 18.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold,
+                            fontSize = 19.5.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold,
                         )
                         val albumArtistStyle = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal,
+                            fontSize = 16.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal,
                         )
                         // Anchor the row independently of fallback-font text height, like the lyric header.
                         val albumInfoHeight = with(density) {

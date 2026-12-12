@@ -2,6 +2,9 @@ package com.ljyh.mei.ui.component.player.component.applemusic
 
 import com.ljyh.mei.ui.component.player.PlayerMetadataTrackSwipe
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -162,7 +165,7 @@ fun Title(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.padding(start = 0.dp)
                 .onSizeChanged(onActionsSizeChanged)
                 .then(actionsModifier)
@@ -171,9 +174,8 @@ fun Title(
                 // Like Button
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f))
                         // Half the icon's size increase keeps its left edge fixed.
-                        .absoluteOffset(x = 1.dp)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -193,7 +195,7 @@ fun Title(
                                 contentDescription = null,
                                 modifier = Modifier.blur(2.dp, BlurredEdgeTreatment.Unbounded),
                                 tint = iconColor.copy(alpha = 0.28f),
-                                size = 24.dp,
+                                size = 17.dp,
                                 weight = FontWeight.Bold,
                             )
                         }
@@ -201,7 +203,7 @@ fun Title(
                             symbol = if (isLiked) SfSymbol.StarFilled else SfSymbol.Star,
                             contentDescription = stringResource(if (isLiked) R.string.widget_remove_favorite else R.string.widget_add_favorite),
                             tint = iconColor.copy(alpha = 0.8f),
-                            size = 24.dp,
+                            size = 17.dp,
                             weight = FontWeight.Bold
                         )
                     }
@@ -211,7 +213,7 @@ fun Title(
             // More Button
             Box(
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f))
                     .onGloballyPositioned(onMoreButtonPositioned)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -226,7 +228,7 @@ fun Title(
                     symbol = SfSymbol.Ellipsis,
                     contentDescription = stringResource(R.string.more_actions_title),
                     tint = iconColor.copy(alpha = 0.8f),
-                    size = 22.dp,
+                    size = 17.dp,
                 )
             }
         }

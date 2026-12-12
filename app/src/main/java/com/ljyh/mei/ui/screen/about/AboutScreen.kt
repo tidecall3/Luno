@@ -127,6 +127,7 @@ fun AboutScreen(viewModel: AboutViewModel = hiltViewModel()) {
         }
         item {
             com.ljyh.mei.ui.screen.setting.SettingsGroup(stringResource(R.string.about_acknowledgements)) {
+                AboutEntry("sparkles", "MeiloX", "Luno 开源项目") { openUrl(context, "https://github.com/MeiloX/MeiloX") }
                 AboutEntry("chevron.left.forwardslash.chevron.right", "Mei", stringResource(R.string.about_upstream_description)) { openUrl(context, "https://github.com/ljyh223/Mei") }
                 AboutEntry("iphone", "MeloX", stringResource(R.string.about_melox_description)) { openUrl(context, "https://github.com/youshen2/MeloX") }
                 AboutEntry("square.stack.3d.up", "Glasmio", stringResource(R.string.about_glasmio_description)) { openUrl(context, "https://github.com/NEORUAA/Glasmio") }

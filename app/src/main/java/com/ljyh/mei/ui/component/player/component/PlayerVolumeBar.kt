@@ -120,12 +120,12 @@ internal fun PlayerVolumeBar(
     }
 
     val trackHeight by animateDpAsState(
-        targetValue = if (isDragging) 11.dp else 5.dp,
+        targetValue = if (isDragging) 10.5.dp else 7.dp,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "volume_track_height",
     )
     val iconScale by animateFloatAsState(
-        targetValue = if (isDragging) 1.12f else 1f,
+        targetValue = if (isDragging) 1.25f else 1f,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "volume_icon_scale",
     )
@@ -137,14 +137,14 @@ internal fun PlayerVolumeBar(
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.VolumeMute,
             contentDescription = null,
             tint = activeColor.copy(alpha = if (isDragging) 0.9f else 0.65f),
             modifier = Modifier
-                .size(18.dp)
+                .size(20.dp)
                 .graphicsLayer {
                     scaleX = iconScale
                     scaleY = iconScale
@@ -203,7 +203,7 @@ internal fun PlayerVolumeBar(
             contentDescription = null,
             tint = activeColor.copy(alpha = if (isDragging) 0.9f else 0.65f),
             modifier = Modifier
-                .size(18.dp)
+                .size(20.dp)
                 .graphicsLayer {
                     scaleX = iconScale
                     scaleY = iconScale

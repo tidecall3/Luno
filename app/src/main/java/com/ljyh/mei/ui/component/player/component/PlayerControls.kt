@@ -56,18 +56,18 @@ fun PlayerControls(
     showSideSpacers: Boolean = true,
     evenSpacing: Boolean = false,
 ) {
-    val buttonTargetSize = 64.dp
+    val buttonTargetSize = 58.dp
     val skipPressOffset = if (evenSpacing) 0.dp else 2.dp
     Box(modifier = modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (evenSpacing) Arrangement.SpaceEvenly else Arrangement.Start,
+            horizontalArrangement = if (evenSpacing) Arrangement.SpaceEvenly else Arrangement.spacedBy(38.dp, Alignment.CenterHorizontally),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(buttonTargetSize)
         ) {
-            val buttonSlot = if (evenSpacing) Modifier else Modifier.weight(1f)
-            if (showSideSpacers) Spacer(Modifier.weight(0.4f))
+            val buttonSlot = Modifier
+            if (evenSpacing && showSideSpacers) Spacer(Modifier.weight(0.4f))
 
             Box(modifier = buttonSlot) {
                 PlayerTransportButton(
@@ -115,7 +115,7 @@ fun PlayerControls(
                 }
             }
 
-            if (showSideSpacers) Spacer(Modifier.weight(0.4f))
+            if (evenSpacing && showSideSpacers) Spacer(Modifier.weight(0.4f))
         }
     }
 }
