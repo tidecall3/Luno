@@ -1087,7 +1087,7 @@ internal fun mainLyricAnchorOffset(
     val textWidth = (widthPx - 2 * 16.dp.roundToPx()).coerceAtLeast(1)
     if (line is KaraokeLine && isVerbatim) {
         val prepared = preparedLine ?: preparePlayerKaraokeLine(
-            line, textMeasurer, style, style.copy(fontSize = 18.sp), lyricPhoneticStyle(style),
+            line, textMeasurer, style, style.copy(fontSize = 18.sp), style.copy(fontSize = 14.sp),
             style, textWidth.toFloat(), density.density, showPhonetic, density.fontScale,
         )
         return 8.dp.toPx() + playerKaraokePrimaryAnchor(
