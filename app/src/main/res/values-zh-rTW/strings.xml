@@ -1357,4 +1357,6 @@
     <string name="player_playback_show_chorus">高潮片段標記</string>
     <string name="player_playback_hide_status_bar">播放頁隱藏狀態列</string>
     <string name="player_playback_show_bluetooth">顯示藍牙裝置名稱</string>
+    <string name="playback_fade_on_play_pause">播放/暂停声音渐入渐出</string>
+    <string name="playback_fade_on_play_pause_description">播放与暂停时平滑过渡音量；开启 USB 位完美时不可用。</string>
 </resources>

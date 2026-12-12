@@ -17,7 +17,7 @@ import java.io.ByteArrayOutputStream
 
 /** Publishes external metadata through Media3 without changing the application's player or queue. */
 @UnstableApi
-internal class ExternalMediaPlayer(private val source: Player) : ForwardingSimpleBasePlayer(source) {
+internal class ExternalMediaPlayer(private val source: Player, private val onPlayWhenReadyRequested: ((Boolean) -> Boolean)? = null) : ForwardingSimpleBasePlayer(source) {
     private var lyricMediaId: String? = null
     private var lyric: String? = null
     private var artworkMediaId: String? = null
@@ -47,6 +47,10 @@ internal class ExternalMediaPlayer(private val source: Player) : ForwardingSimpl
         invalidateState()
     }
 
+    override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
+        if (onPlayWhenReadyRequested?.invoke(playWhenReady) == true) return Futures.immediateVoidFuture()
+        return super.handleSetPlayWhenReady(playWhenReady)
+    }
     override fun getState(): State {
         val state = super.getState()
         val mediaId = source.currentMediaItem?.mediaId

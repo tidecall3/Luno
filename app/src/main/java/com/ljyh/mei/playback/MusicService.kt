@@ -84,6 +84,7 @@ import com.ljyh.mei.R
 import com.ljyh.mei.constants.AllowConcurrentPlaybackKey
 import com.ljyh.mei.constants.AudioOutputMode
 import com.ljyh.mei.constants.AudioOutputModeKey
+import com.ljyh.mei.constants.PlayerFadeOnPlayPauseKey
 import com.ljyh.mei.constants.IsShuffleModeKey
 import com.ljyh.mei.constants.PreviousPlaybackKey
 import com.ljyh.mei.constants.LoopPlaybackKey
@@ -182,6 +183,7 @@ class MusicService : MediaLibraryService(),
     private lateinit var usbAudioOutput: UsbAudioOutput
     val audioOutputStatus get() = usbAudioOutput.status
     private var audioOutputMode = AudioOutputMode.AudioTrack
+    private var fadeOnPlayPause = true
     val context = this
     private lateinit var mediaSession: MediaLibrarySession
     private var notificationLeftAction = NotificationAction.PlayMode
@@ -466,7 +468,7 @@ class MusicService : MediaLibraryService(),
         }
         listenTogetherStore.attachPlayer(player)
         val singletonImageLoader = SingletonImageLoader.get(this)
-        mediaSession = MediaLibrarySession.Builder(this, ExternalMediaPlayer(player), LibrarySessionCallback())
+        mediaSession = MediaLibrarySession.Builder(this, ExternalMediaPlayer(player) { handleFadePlayWhenReady(it) }, LibrarySessionCallback())
             .setSessionExtras(Bundle().apply {
                 putBoolean(MediaConstants.EXTRAS_KEY_SLOT_RESERVATION_SEEK_TO_PREV, true)
                 putBoolean(MediaConstants.EXTRAS_KEY_SLOT_RESERVATION_SEEK_TO_NEXT, true)
@@ -493,6 +495,7 @@ class MusicService : MediaLibraryService(),
                 .distinctUntilChanged()
                 .collect { applyAudioOutputMode(it) }
         }
+        scope.launch { context.dataStore.data.map { it[PlayerFadeOnPlayPauseKey] ?: true }.distinctUntilChanged().collect { fadeOnPlayPause = it; if (!it && ::audioPlayer.isInitialized) { audioPlayer.reset(); if (audioOutputMode != AudioOutputMode.UsbBitPerfect) player.volume = 1f } } }
         scope.launch {
             context.dataStore.data.map { it[PreviousPlaybackKey] ?: true }.distinctUntilChanged()
                 .collect { player.restartOnPreviousAfterThreeSeconds = it }
@@ -861,6 +864,7 @@ class MusicService : MediaLibraryService(),
                 // The service is already usable while disk data loads. A new queue wins.
                 if (player.mediaItemCount > 0 || queueTitle != null) return@launch
                 applyAudioOutputMode(preferences[AudioOutputModeKey].toEnum(AudioOutputMode.AudioTrack))
+                fadeOnPlayPause = preferences[PlayerFadeOnPlayPauseKey] ?: true
                 player.setHandleAudioFocus(!(preferences[AllowConcurrentPlaybackKey] ?: false))
                 val scene = PrivateFmScene.decode(preferences[PrivateFmSceneKey])
                 val mode = PrivateFmMode.entries.firstOrNull { it.storageKey == preferences[PrivateFmModeKey] }
@@ -1135,6 +1139,13 @@ class MusicService : MediaLibraryService(),
         scriptRuntime.setPlaybackKeepWarm(active)
     }
 
+    private fun handleFadePlayWhenReady(targetPlayWhenReady: Boolean): Boolean {
+        if (!fadeOnPlayPause || !::audioPlayer.isInitialized || audioOutputMode == AudioOutputMode.UsbBitPerfect) return false
+        if (::autoMixController.isInitialized && autoMixController.isTransitioning) return false
+        if (targetPlayWhenReady) { if (audioPlayer.isFadeActive()) audioPlayer.startSmooth() else if (player.volume > 0.95f) player.volume = 0f; return false }
+        if (!player.playWhenReady) return false
+        audioPlayer.pauseSmooth { player.playWhenReady = false }; return true
+    }
     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
         if (playWhenReady && deferredRestorePrepare && player.mediaItemCount > 0) {
             deferredRestorePrepare = false
@@ -1150,7 +1161,7 @@ class MusicService : MediaLibraryService(),
         }
         updateAudioEffectSession()
         if (!::audioPlayer.isInitialized) return
-        if (audioOutputMode == AudioOutputMode.UsbBitPerfect) return
+        if (!fadeOnPlayPause || audioOutputMode == AudioOutputMode.UsbBitPerfect) return
         if (
             ::autoMixController.isInitialized &&
             autoMixController.isTransitioning

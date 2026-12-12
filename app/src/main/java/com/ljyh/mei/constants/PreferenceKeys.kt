@@ -271,3 +271,5 @@ val PlayerShowBluetoothDeviceKey = booleanPreferencesKey("player.showBluetoothDe
 enum class PlayerCoverStyle { Card, Fullscreen }
 enum class PlayerBgEffect { Off, SlowDrift, FluidMesh }
 enum class LyricsPageLayout { ClassicTop, BottomInfo }
+
+val PlayerFadeOnPlayPauseKey = booleanPreferencesKey("playback.fadeOnPlayPause")

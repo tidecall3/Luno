@@ -26,6 +26,7 @@ import com.ljyh.mei.R
 import com.ljyh.mei.constants.AllowConcurrentPlaybackKey
 import com.ljyh.mei.constants.AudioOutputMode
 import com.ljyh.mei.constants.AudioOutputModeKey
+import com.ljyh.mei.constants.PlayerFadeOnPlayPauseKey
 import com.ljyh.mei.constants.AutoMixDurationKey
 import com.ljyh.mei.constants.AutoMixEnabledKey
 import com.ljyh.mei.constants.AutoMixFadeCurve
@@ -83,6 +84,7 @@ fun PlaySetting() {
     val (musicQuality, onMusicQualityChange) = rememberEnumPreference(MusicQualityKey, MusicQuality.EXHIGH)
     val (loopPlayback, onLoopPlaybackChange) = rememberPreference(LoopPlaybackKey, true)
     val (allowConcurrentPlayback, onAllowConcurrentPlaybackChange) = rememberPreference(AllowConcurrentPlaybackKey, false)
+    val (fadeOnPlayPause, onFadeOnPlayPauseChange) = rememberPreference(PlayerFadeOnPlayPauseKey, true)
     val (cloudShuffle, onCloudShuffleChange) = rememberPreference(CloudShuffleEnabledKey, true)
     val (previousPlayback, onPreviousPlaybackChange) = rememberPreference(PreviousPlaybackKey, true)
     val (restorePlaybackPosition, onRestorePlaybackPositionChange) = rememberPreference(RestorePlaybackPositionKey, true)
@@ -144,6 +146,7 @@ fun PlaySetting() {
                     stringResource(R.string.cloud_shuffle), "shuffle", cloudShuffle, onCloudShuffleChange,
                     description = stringResource(R.string.cloud_shuffle_description),
                 )
+                SettingsToggleRow(stringResource(R.string.playback_fade_on_play_pause), "waveform.path.ecg", fadeOnPlayPause && !usbBitPerfect, onFadeOnPlayPauseChange, description = stringResource(R.string.playback_fade_on_play_pause_description), enabled = !usbBitPerfect)
                 SettingsToggleRow(stringResource(R.string.skip_unavailable), "waveform.slash", noAudioSource, onNoAudioSourceChange)
                 SettingsToggleRow(stringResource(R.string.previous_behavior), "backward.fill", previousPlayback, onPreviousPlaybackChange)
                 SettingsToggleRow(

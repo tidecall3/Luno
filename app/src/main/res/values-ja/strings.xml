@@ -1360,4 +1360,6 @@
     <string name="player_playback_show_chorus">サビ区間マーカー</string>
     <string name="player_playback_hide_status_bar">再生画面でステータスバーを隠す</string>
     <string name="player_playback_show_bluetooth">Bluetoothデバイス名を表示</string>
+    <string name="playback_fade_on_play_pause">Fade in/out on play </resources>amp; pause</string>
+    <string name="playback_fade_on_play_pause_description">Smoothly fade audio volume when starting or pausing playback. Disabled in USB bit-perfect mode.</string>
 </resources>

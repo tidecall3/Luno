@@ -1,186 +1,64 @@
 package com.ljyh.mei.playback
-
-
 import android.animation.Animator
 import android.animation.ValueAnimator
-import android.view.animation.LinearInterpolator
+import android.view.animation.PathInterpolator
 import androidx.media3.common.Player
-
-/**
- * Controls Media3 volume fades without allocating an unused platform MediaPlayer.
- *
- * These fades observe playWhenReady changes; playback commands belong to the caller.
- * Reissuing pause() after audio focus loss changes the reason to USER_REQUEST, which
- * Media3 corrects back to AUDIO_FOCUS_LOSS and can trigger an endless callback loop.
- *
- * @version 20210730
- * @author Moriafly
- * @since 2021/07/26
- */
-class AudioPlayer(
-    private val player: Player,
-    private val shouldSuppressVolumeWrites: () -> Boolean = { false },
-) {
-
+class AudioPlayer(private val player: Player, private val shouldSuppressVolumeWrites: () -> Boolean = { false }) {
     private var volume = player.volume
     private var released = false
-
-    var volumeSmoothDuration: Long = 500L
-        set(value) {
-            pauseSmoothValueAnimator.duration = value
-            startSmoothValueAnimator.duration = value
-            field = value
-        }
-
-    private fun setExoPlayerVolume(volume: Float) {
-        if (released || shouldSuppressVolumeWrites()) return
-        player.volume = volume
-    }
-
+    var volumeSmoothDuration: Long = 380L
+        set(value) { pauseSmoothValueAnimator.duration = value; startSmoothValueAnimator.duration = value; field = value }
+    private fun setExoPlayerVolume(volume: Float) { if (!released && !shouldSuppressVolumeWrites()) player.volume = volume }
     private var pauseAnimationCancelled = false
-
+    private var pendingPauseComplete: (() -> Unit)? = null
     private val pauseSmoothValueAnimator = ValueAnimator.ofFloat(1F, 0F).apply {
-        duration = volumeSmoothDuration
-        interpolator = LinearInterpolator()
-        addUpdateListener {
-            volume = it.animatedValue as Float
-            try {
-//                setVolume(volume, volume)
-                setExoPlayerVolume(volume)
-            } catch (e: Exception) {
-                it.cancel()
-            }
-        }
+        duration = volumeSmoothDuration; interpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
+        addUpdateListener { volume = it.animatedValue as Float; try { setExoPlayerVolume(volume) } catch (_: Exception) { it.cancel() } }
         addListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(animation: Animator) {
-                pauseAnimationCancelled = false
+            override fun onAnimationStart(a: Animator) { pauseAnimationCancelled = false }
+            override fun onAnimationEnd(a: Animator) {
+                isPauseSmoothing = false; val cb = pendingPauseComplete; pendingPauseComplete = null
+                if (!pauseAnimationCancelled) { setExoPlayerVolume(0F); cb?.invoke() }
             }
-
-            override fun onAnimationEnd(animation: Animator) {
-                if (!pauseAnimationCancelled) {
-                    setExoPlayerVolume(0F)
-                }
-                isPauseSmoothing = false
-            }
-
-            override fun onAnimationCancel(animation: Animator) {
-                pauseAnimationCancelled = true
-                isPauseSmoothing = false
-            }
-
-            override fun onAnimationRepeat(animation: Animator) { }
+            override fun onAnimationCancel(a: Animator) { pauseAnimationCancelled = true; pendingPauseComplete = null; isPauseSmoothing = false }
+            override fun onAnimationRepeat(a: Animator) {}
         })
     }
-
     private var startAnimationCancelled = false
-
     private val startSmoothValueAnimator = ValueAnimator.ofFloat(0F, 1F).apply {
-        duration = volumeSmoothDuration
-        interpolator = LinearInterpolator()
-        addUpdateListener {
-            volume = it.animatedValue as Float
-            try {
-//                setVolume(volume, volume)
-                setExoPlayerVolume(volume)
-            } catch (e: Exception) {
-                it.cancel()
-            }
-        }
+        duration = volumeSmoothDuration; interpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
+        addUpdateListener { volume = it.animatedValue as Float; try { setExoPlayerVolume(volume) } catch (_: Exception) { it.cancel() } }
         addListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(animation: Animator) {
-                startAnimationCancelled = false
-            }
-
-            override fun onAnimationEnd(animation: Animator) {
-                if (!startAnimationCancelled) {
-                    setExoPlayerVolume(1F)
-                }
-                isStartSmoothing = false
-            }
-
-            override fun onAnimationCancel(animation: Animator) {
-                startAnimationCancelled = true
-                isStartSmoothing = false
-            }
-
-            override fun onAnimationRepeat(animation: Animator) { }
+            override fun onAnimationStart(a: Animator) { startAnimationCancelled = false }
+            override fun onAnimationEnd(a: Animator) { if (!startAnimationCancelled) setExoPlayerVolume(1F); isStartSmoothing = false }
+            override fun onAnimationCancel(a: Animator) { startAnimationCancelled = true; isStartSmoothing = false }
+            override fun onAnimationRepeat(a: Animator) {}
         })
     }
-
     var leftChannel: Float = 1F
-
     var rightChannel: Float = 1F
-
     private var isPauseSmoothing: Boolean = false
-
     private var isStartSmoothing: Boolean = false
-
-    fun isPlaying(): Boolean {
-        if (released) return false
-        if (isPauseSmoothing) {
-            return false
-        }
-        if (isStartSmoothing) {
-            return true
-        }
-        return player.isPlaying
-    }
-
-    fun pauseSmooth() {
+    fun isPlaying(): Boolean = !released && !isPauseSmoothing && (isStartSmoothing || player.isPlaying)
+    fun isFadeActive(): Boolean = isPauseSmoothing || isStartSmoothing
+    fun pauseSmooth(onComplete: (() -> Unit)? = null) {
         if (released) return
-        val currentVolume = player.volume
-        startSmoothValueAnimator.cancel()
-        pauseSmoothValueAnimator.cancel()
-        pauseAnimationCancelled = false
-        val (start, target) = audioVolumeAnimationRange(currentVolume, 0F)
-        if (!audioVolumeAnimationNeeded(start, target)) {
-            setExoPlayerVolume(target)
-            isPauseSmoothing = false
-            return
-        }
-        pauseSmoothValueAnimator.setFloatValues(start, target)
-        isPauseSmoothing = true
-        pauseSmoothValueAnimator.start()
+        val cur = player.volume; startSmoothValueAnimator.cancel(); pauseSmoothValueAnimator.cancel()
+        pauseAnimationCancelled = false; pendingPauseComplete = onComplete
+        val (s, t) = audioVolumeAnimationRange(cur, 0F)
+        if (!audioVolumeAnimationNeeded(s, t)) { setExoPlayerVolume(t); isPauseSmoothing = false; pendingPauseComplete = null; onComplete?.invoke(); return }
+        pauseSmoothValueAnimator.setFloatValues(s, t); isPauseSmoothing = true; pauseSmoothValueAnimator.start()
     }
-
     fun startSmooth() {
         if (released) return
-        val currentVolume = player.volume
-        pauseSmoothValueAnimator.cancel()
-        startSmoothValueAnimator.cancel()
-        startAnimationCancelled = false
-        val (start, target) = audioVolumeAnimationRange(currentVolume, 1F)
-        if (!audioVolumeAnimationNeeded(start, target)) {
-            setExoPlayerVolume(target)
-            isStartSmoothing = false
-            return
-        }
-        startSmoothValueAnimator.setFloatValues(start, target)
-        isStartSmoothing = true
-        startSmoothValueAnimator.start()
+        val cur = player.volume; pauseSmoothValueAnimator.cancel(); startSmoothValueAnimator.cancel(); startAnimationCancelled = false
+        val (s, t) = audioVolumeAnimationRange(cur, 1F)
+        if (!audioVolumeAnimationNeeded(s, t)) { setExoPlayerVolume(t); isStartSmoothing = false; return }
+        startSmoothValueAnimator.setFloatValues(s, t); isStartSmoothing = true; startSmoothValueAnimator.start()
     }
-
-    fun setVolume(leftVolume: Float, @Suppress("UNUSED_PARAMETER") rightVolume: Float) {
-        volume = leftVolume
-        setExoPlayerVolume(leftVolume)
-    }
-
-    fun reset() {
-        pauseSmoothValueAnimator.cancel()
-        startSmoothValueAnimator.cancel()
-        isPauseSmoothing = false
-        isStartSmoothing = false
-    }
-
-    fun release() {
-        released = true
-        reset()
-    }
-
+    fun setVolume(leftVolume: Float, @Suppress("UNUSED_PARAMETER") rightVolume: Float) { volume = leftVolume; setExoPlayerVolume(leftVolume) }
+    fun reset() { pendingPauseComplete = null; pauseSmoothValueAnimator.cancel(); startSmoothValueAnimator.cancel(); isPauseSmoothing = false; isStartSmoothing = false }
+    fun release() { released = true; reset() }
 }
-
-internal fun audioVolumeAnimationRange(currentVolume: Float, targetVolume: Float): Pair<Float, Float> =
-    currentVolume.coerceIn(0F, 1F) to targetVolume.coerceIn(0F, 1F)
-
-internal fun audioVolumeAnimationNeeded(startVolume: Float, targetVolume: Float): Boolean =
-    kotlin.math.abs(startVolume - targetVolume) > 0.001F
+internal fun audioVolumeAnimationRange(c: Float, t: Float): Pair<Float, Float> = c.coerceIn(0F, 1F) to t.coerceIn(0F, 1F)
+internal fun audioVolumeAnimationNeeded(s: Float, t: Float): Boolean = kotlin.math.abs(s - t) > 0.001F
