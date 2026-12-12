@@ -76,8 +76,8 @@ class PlayerConnection(
     val playbackState = MutableStateFlow(player.playbackState)
     private val playWhenReady = MutableStateFlow(player.playWhenReady)
 
-    val isPlaying = combine(playbackState, playWhenReady) { playbackState, playWhenReady ->
-        playWhenReady && playbackState != STATE_ENDED
+    val isPlaying = combine(playbackState, playWhenReady, service.isPauseFading) { playbackState, playWhenReady, pauseFading ->
+        playWhenReady && !pauseFading && playbackState != STATE_ENDED
     }.stateIn(
         scope,
         SharingStarted.Lazily,
@@ -407,6 +407,7 @@ class PlayerConnection(
         }
     }
 
+    fun togglePlayPause() { service.togglePlayPauseWithFade() }
     fun dispose() {
         shuffleModeJob.cancel()
         previousPlaybackJob.cancel()

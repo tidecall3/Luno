@@ -538,6 +538,7 @@ internal fun PlayerKaraokeLineText(
     translationTextStyle: TextStyle = LocalTextStyle.current,
     isSelected: Boolean = true,
     accompanimentSpacing: Dp = 15.dp,
+    duetAlignmentEnabled: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier.fillMaxWidth().padding(
@@ -559,7 +560,7 @@ internal fun PlayerKaraokeLineText(
         }
         PlayerPreparedKaraokeLine(
             prepared, currentTimeProvider, activeColor, blendMode, showDebugRectangles, showTranslation,
-            showPhonetic, glowEnabled, liftEnabled, longToneEnabled, hdrAccent, isSelected, accompanimentSpacing,
+            showPhonetic, glowEnabled, liftEnabled, longToneEnabled, hdrAccent, isSelected, accompanimentSpacing, duetAlignmentEnabled,
         )
     }
 }
@@ -579,8 +580,9 @@ private fun PlayerPreparedKaraokeLine(
     hdrAccent: PlayerLyricHdrAccent?,
     isSelected: Boolean,
     accompanimentSpacing: Dp,
+    duetAlignmentEnabled: Boolean = false,
 ) {
-    val textAlign = if (prepared.rightAligned) TextAlign.Right else TextAlign.Left
+    val textAlign = if (duetAlignmentEnabled && prepared.rightAligned) TextAlign.Right else TextAlign.Left
 
     @Composable
     fun Accompaniments(lines: List<PreparedLine>, before: Boolean) {

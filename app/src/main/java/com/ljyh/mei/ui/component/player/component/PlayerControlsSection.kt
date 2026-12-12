@@ -85,7 +85,7 @@ fun PlayerControlsSection(
         // 紧凑模式下可能需要隐藏底部 Toolbar 或者减小间距
         if (!isCompact) {
             if (showVolumeSlider) {
-                Spacer(Modifier.height((spacerHeight * 0.85f).coerceAtLeast(10.dp)))
+                Spacer(Modifier.height(26.dp))
                 PlayerVolumeBar(
                     visible = true,
                     modifier = Modifier.padding(horizontal = AppleMusicDimensions.progressInset).playerAdditiveBlend(),

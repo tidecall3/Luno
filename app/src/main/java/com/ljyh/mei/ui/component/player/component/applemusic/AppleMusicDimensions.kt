@@ -15,7 +15,7 @@ internal object AppleMusicDimensions {
     val lyricTopFade = 100.dp
     val lyricBottomFade = 0.dp
     val headerTopInset = 42.dp
-    val controlsGap = 20.dp
+    val controlsGap = 26.dp
     val minimumControlsGap = 8.dp
     val artworkHandleGap = 28.dp
     val handleHeight = 4.dp

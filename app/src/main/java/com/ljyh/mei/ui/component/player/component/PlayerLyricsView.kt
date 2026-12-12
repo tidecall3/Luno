@@ -235,6 +235,8 @@ internal fun PlayerLyricsView(
     renderWindows: List<KaraokeRenderTimeWindow?>? = null,
     showUpcomingLine: Boolean? = null,
     regularLyricsLayout: Boolean = false,
+    duetAlignmentEnabled: Boolean = false,
+    motionStyle: String = "snappy",
 ) {
     val stableNormalTextStyle = remember(normalLineTextStyle) { normalLineTextStyle }
     val stableAccompanimentTextStyle =
@@ -429,12 +431,6 @@ internal fun PlayerLyricsView(
                             else -> false
                         }
                     val isLineRightAligned = when (line) {
-                        is KaraokeLine -> {
-                            remember { line.alignment == KaraokeAlignment.End }
-                        }
-
-                        else -> false
-                    }
                     val isVisualRightAligned = remember(isLineRightAligned, isLineRtl) {
                         if (isLineRightAligned) !isLineRtl
                         else isLineRtl
@@ -495,7 +491,7 @@ internal fun PlayerLyricsView(
                             LyricWaitingDots(
                                 interval = interval,
                                 currentTime = renderTimeProvider,
-                                alignment = when (val alignmentLine = previousTextLine ?: line) {
+                                alignment = if (!duetAlignmentEnabled) KaraokeAlignment.Start else when (val alignmentLine = previousTextLine ?: line) {
                                     is KaraokeLine -> alignmentLine.alignment
                                     is SyncedLine -> if (alignmentLine.content.isLyricRtl()) KaraokeAlignment.End
                                         else KaraokeAlignment.Start
@@ -523,6 +519,7 @@ internal fun PlayerLyricsView(
                                         inactiveBrightness = inactiveRowBrightness,
                                         blendMode = stableBlendMode,
                                         isInteractive = isInteractive,
+                                        motionStyle = motionStyle,
                                     ) {
                                         if (!isVerbatim) {
                                             // Pronunciation wraps LRC in KaraokeLine without adding word timing.
@@ -582,6 +579,7 @@ internal fun PlayerLyricsView(
                                                     },
                                                     isSelected = isCurrentFocusLine,
                                                     accompanimentSpacing = accompanimentSpacing,
+                                                    duetAlignmentEnabled = duetAlignmentEnabled,
                                                 )
                                             }
                                         }
@@ -606,6 +604,7 @@ internal fun PlayerLyricsView(
                                     inactiveBrightness = inactiveRowBrightness,
                                     blendMode = stableBlendMode,
                                     isInteractive = isInteractive,
+                                        motionStyle = motionStyle,
                                 ) {
                                     // Translation Text inherits this style; primary and phonetic text use explicit styles.
                                     CompositionLocalProvider(LocalTextStyle provides translationTextStyle) {
@@ -665,11 +664,12 @@ private fun PlayerLyricsLineItem(
     inactiveBrightness: Float,
     blendMode: BlendMode,
     isInteractive: Boolean,
+    motionStyle: String = "snappy",
     content: @Composable () -> Unit,
 ) {
     val scale by animateFloatAsState(
         if (isFocused) 1f else 0.98f,
-        if (isFocused) tween(600, easing = LinearOutSlowInEasing) else tween(300, easing = EaseInOut),
+        if (isFocused) if (motionStyle == "gentle") tween(900, easing = EaseInOut) else tween(600, easing = LinearOutSlowInEasing) else tween(300, easing = EaseInOut),
         label = "Lyric row scale",
     )
     val brightness by animateFloatAsState(
@@ -720,11 +720,11 @@ private fun LineSyncedPhoneticText(
     val content = remember(line.syllables) { line.syllables.joinToString("") { it.content }.withSfProLyricDigits() }
     val translation = remember(line.translation) { line.translation?.withSfProLyricDigits() }
     val phonetic = remember(line.phonetic) { line.phonetic?.withSfProLyricDigits() }
-    val textAlign = if (isRightAligned) TextAlign.End else TextAlign.Start
+    val textAlign = TextAlign.Start
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
-        horizontalAlignment = if (isRightAligned) Alignment.End else Alignment.Start,
+        horizontalAlignment = Alignment.Start,
     ) {
         Text(
             text = content,

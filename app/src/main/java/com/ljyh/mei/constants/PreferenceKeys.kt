@@ -273,3 +273,9 @@ enum class PlayerBgEffect { Off, SlowDrift, FluidMesh }
 enum class LyricsPageLayout { ClassicTop, BottomInfo }
 
 val PlayerFadeOnPlayPauseKey = booleanPreferencesKey("playback.fadeOnPlayPause")
+
+val LyricLineBalanceEnabledKey = booleanPreferencesKey("lyrics.lineBalance")
+val LyricDuetAlignmentEnabledKey = booleanPreferencesKey("lyrics.duetAlignment")
+val LyricSmartWordByWordEnabledKey = booleanPreferencesKey("lyrics.smartWordByWord")
+val LyricBlurEnabledKey = booleanPreferencesKey("lyrics.blurEnabled")
+val LyricMotionStyleKey = stringPreferencesKey("lyrics.motionStyle")

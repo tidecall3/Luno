@@ -11,6 +11,7 @@ class AudioPlayer(private val player: Player, private val shouldSuppressVolumeWr
         set(value) { pauseSmoothValueAnimator.duration = value; startSmoothValueAnimator.duration = value; field = value }
     private fun setExoPlayerVolume(volume: Float) { if (!released && !shouldSuppressVolumeWrites()) player.volume = volume }
     private var pauseAnimationCancelled = false
+    private var pauseCompleteCallback: (() -> Unit)? = null
     private var pendingPauseComplete: (() -> Unit)? = null
     private val pauseSmoothValueAnimator = ValueAnimator.ofFloat(1F, 0F).apply {
         duration = volumeSmoothDuration; interpolator = DecelerateInterpolator(1.2f)
@@ -20,8 +21,11 @@ class AudioPlayer(private val player: Player, private val shouldSuppressVolumeWr
             override fun onAnimationEnd(a: Animator) {
                 isPauseSmoothing = false; val cb = pendingPauseComplete; pendingPauseComplete = null
                 if (!pauseAnimationCancelled) { setExoPlayerVolume(0F); cb?.invoke() }
-            }
+                    setExoPlayerVolume(0F)
+                    val cb = pauseCompleteCallback; pauseCompleteCallback = null
+                    isPauseSmoothing = false; cb?.invoke(); return
             override fun onAnimationCancel(a: Animator) { pauseAnimationCancelled = true; pendingPauseComplete = null; isPauseSmoothing = false }
+                pauseCompleteCallback = null
             override fun onAnimationRepeat(a: Animator) {}
         })
     }
@@ -39,6 +43,7 @@ class AudioPlayer(private val player: Player, private val shouldSuppressVolumeWr
     var leftChannel: Float = 1F
     var rightChannel: Float = 1F
     private var isPauseSmoothing: Boolean = false
+    fun isPauseSmoothing(): Boolean = isPauseSmoothing
     private var isStartSmoothing: Boolean = false
     fun isPlaying(): Boolean = !released && !isPauseSmoothing && (isStartSmoothing || player.isPlaying)
     fun isFadeActive(): Boolean = isPauseSmoothing || isStartSmoothing
@@ -52,6 +57,7 @@ class AudioPlayer(private val player: Player, private val shouldSuppressVolumeWr
         pauseSmoothValueAnimator.setFloatValues(s, t); isPauseSmoothing = true; pauseSmoothValueAnimator.start()
     }
     fun startSmooth() {
+        pauseCompleteCallback = null
         if (released) return
         val cur = player.volume; pauseSmoothValueAnimator.cancel(); startSmoothValueAnimator.cancel(); startAnimationCancelled = false
         val (s, t) = audioVolumeAnimationRange(cur, 1F)

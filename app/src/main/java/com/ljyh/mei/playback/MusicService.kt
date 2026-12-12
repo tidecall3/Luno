@@ -168,6 +168,7 @@ class MusicService : MediaLibraryService(),
     lateinit var player: StableDeckPlayer
     val beatMeter = PlaybackBeatMeter()
     private lateinit var audioPlayer: AudioPlayer
+    val isPauseFading = MutableStateFlow(false)
     private lateinit var flymeLyricsPublisher: FlymeStatusBarLyricsPublisher
     private lateinit var flymeNotificationProvider: FlymeLyricsNotificationProvider
     private lateinit var systemLyricsBridge: SystemLyricsBridge
@@ -1157,6 +1158,19 @@ class MusicService : MediaLibraryService(),
         if (!player.playWhenReady) return false
         audioPlayer.pauseSmooth { player.playWhenReady = false }; return true
     }
+    fun togglePlayPauseWithFade() {
+        if (isPauseFading.value) {
+            isPauseFading.value = false; player.playWhenReady = true
+            if (::audioPlayer.isInitialized) audioPlayer.startSmooth(); return
+        }
+        if (player.playWhenReady) {
+            val canFade = ::audioPlayer.isInitialized && audioOutputMode != AudioOutputMode.UsbBitPerfect && player.playbackState == Player.STATE_READY
+            if (canFade) {
+                isPauseFading.value = true
+                audioPlayer.pauseSmooth { isPauseFading.value = false; player.playWhenReady = false }
+            } else { player.playWhenReady = false }
+        } else { isPauseFading.value = false; player.playWhenReady = true }
+    }
     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
         if (playWhenReady && deferredRestorePrepare && player.mediaItemCount > 0) {
             deferredRestorePrepare = false
@@ -1182,7 +1196,7 @@ class MusicService : MediaLibraryService(),
         if (playWhenReady) {
             audioPlayer.startSmooth()
         } else {
-            audioPlayer.pauseSmooth()
+            if (!audioPlayer.isPauseSmoothing() && player.volume > 0.01f) audioPlayer.pauseSmooth()
         }
     }
 

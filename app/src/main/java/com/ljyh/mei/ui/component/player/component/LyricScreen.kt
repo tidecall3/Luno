@@ -67,6 +67,12 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextMotion
+import androidx.compose.ui.text.style.LineBreak
+import com.ljyh.mei.constants.LyricBlurEnabledKey
+import com.ljyh.mei.constants.LyricDuetAlignmentEnabledKey
+import com.ljyh.mei.constants.LyricLineBalanceEnabledKey
+import com.ljyh.mei.constants.LyricMotionStyleKey
+import com.ljyh.mei.constants.LyricSmartWordByWordEnabledKey
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -170,12 +176,12 @@ fun LyricScreen(
         rememberPreference(FloatingLyricsFontScaleKey, 1f).value.coerceIn(.75f, 1.35f)
     } else 1f
     val primarySize = if (floatingLyrics) (18f * fontScale).sp else {
-        rememberEnumPreference(NormalLyricTextSizeKey, LyricTextSize.Size28).value.text.coerceIn(16, 48).sp
+        rememberEnumPreference(NormalLyricTextSizeKey, LyricTextSize.Size34).value.text.coerceIn(16, 48).sp
     }
     val translationSize = if (floatingLyrics) (12f * fontScale).sp else {
         rememberEnumPreference(AccompanimentLyricTextSizeKey, LyricTextSize.Size18).value.text.coerceIn(16, 36).sp
     }
-    val (primaryWeight, _) = rememberPreference(NormalLyricTextWeightKey, 700)
+    val (primaryWeight, _) = rememberPreference(NormalLyricTextWeightKey, 800)
     val (translationWeight, _) = rememberPreference(TranslationLyricTextWeightKey, 700)
     val translationEnabled = if (floatingLyrics) {
         rememberPreference(FloatingLyricsTranslationKey, true).value
@@ -187,9 +193,15 @@ fun LyricScreen(
     val (glowEnabled, _) = rememberPreference(LyricGlowEnabledKey, true)
     val (liftEnabled, _) = rememberPreference(LyricLiftEnabledKey, true)
     val (longToneEnabled, _) = rememberPreference(LyricLongToneEnabledKey, true)
+    val (lineBalanceEnabled, _) = rememberPreference(LyricLineBalanceEnabledKey, false)
+    val (duetAlignmentEnabled, _) = rememberPreference(LyricDuetAlignmentEnabledKey, false)
+    val (smartWordByWordEnabled, _) = rememberPreference(LyricSmartWordByWordEnabledKey, true)
+    val (lyricBlurEnabled, _) = rememberPreference(LyricBlurEnabledKey, true)
+    val (lyricMotionStyle, _) = rememberPreference(LyricMotionStyleKey, "snappy")
     val mainTextStyle = LocalTextStyle.current.copy(
         fontSize = primarySize,
         fontWeight = FontWeight(primaryWeight.coerceIn(100, 900)),
+        lineBreak = if (lineBalanceEnabled) LineBreak.Heading else LineBreak.Simple,
         textMotion = TextMotion.Animated,
     )
     val translationTextStyle = LocalTextStyle.current.copy(
@@ -686,8 +698,10 @@ fun LyricScreen(
                             PlayerLyricsView(
                                 showTranslation = translationEnabled,
                                 regularLyricsLayout = regularLyricsLayout,
+                                duetAlignmentEnabled = duetAlignmentEnabled,
+                                motionStyle = lyricMotionStyle,
                                 showPhonetic = romanizationEnabled,
-                                isVerbatim = displayedLyrics.isVerbatim,
+                                isVerbatim = (displayedLyrics.isVerbatim displayedLyrics.isVerbatimdisplayedLyrics.isVerbatim smartWordByWordEnabled),
                                 listState = listState,
                                 isManualScrolling = manualScroll.isBrowsing && listState.isScrollInProgress,
                                 isBrowsing = { manualScroll.isBrowsing },
@@ -775,7 +789,7 @@ fun LyricScreen(
                                 isInteractive = foregroundInteractive && !floatingLyrics,
                                 isolateFadeLayer = false,
                                 hdrAccent = hdrAccent,
-                                useBlurEffect = !floatingLyrics,
+                                useBlurEffect = (!floatingLyrics !floatingLyrics!floatingLyrics lyricBlurEnabled),
                                 showUpcomingLine = showUpcomingLine,
                             )
                             if (hdrAccent != null && Build.VERSION.SDK_INT >= 36) {
