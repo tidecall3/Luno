@@ -7,7 +7,7 @@ import androidx.media3.common.Player
 class AudioPlayer(private val player: Player, private val shouldSuppressVolumeWrites: () -> Boolean = { false }) {
     private var volume = player.volume
     private var released = false
-    var volumeSmoothDuration: Long = 900L
+    var volumeSmoothDuration: Long = 550L
         set(value) { pauseSmoothValueAnimator.duration = value; startSmoothValueAnimator.duration = value; field = value }
     private fun setExoPlayerVolume(volume: Float) { if (!released && !shouldSuppressVolumeWrites()) player.volume = volume }
     private var pauseAnimationCancelled = false
@@ -42,6 +42,7 @@ class AudioPlayer(private val player: Player, private val shouldSuppressVolumeWr
     private var isStartSmoothing: Boolean = false
     fun isPlaying(): Boolean = !released && !isPauseSmoothing && (isStartSmoothing || player.isPlaying)
     fun isFadeActive(): Boolean = isPauseSmoothing || isStartSmoothing
+    fun isPauseSmoothing(): Boolean = isPauseSmoothing
     fun pauseSmooth(onComplete: (() -> Unit)? = null) {
         if (released) return
         val cur = player.volume; startSmoothValueAnimator.cancel(); pauseSmoothValueAnimator.cancel()

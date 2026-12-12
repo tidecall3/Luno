@@ -320,6 +320,7 @@ class PlayerConnection(
     }
 
     fun switchPlayMode() = service.switchPlayMode()
+    fun togglePlayPause() = service.togglePlayPauseWithFade()
 
 
     // --- Listeners ---

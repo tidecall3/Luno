@@ -151,7 +151,7 @@ internal fun LandscapeMiniPlayer(
                         if (playbackState == Player.STATE_ENDED) {
                             connection.player.seekTo(0, 0)
                             connection.player.playWhenReady = true
-                        } else connection.player.togglePlayPause()
+                        } else connection.togglePlayPause()
                     },
                     modifier = Modifier.size(44.dp).semantics {
                         contentDescription = playPauseDescription
