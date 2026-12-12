@@ -1028,7 +1028,7 @@ internal fun IncomingLyricLayer(
         offset = lyricOffset,
         keepAliveZone = 0.dp,
         rowStagger = { rowStagger },
-        useBlurEffect = (!floatingLyrics && lyricBlurEnabled),
+        useBlurEffect = showUpcomingLine == null,
         showTranslation = translationEnabled,
         showPhonetic = romanizationEnabled,
         isVerbatim = (displayedLyrics.isVerbatim && smartWordByWordEnabled),
