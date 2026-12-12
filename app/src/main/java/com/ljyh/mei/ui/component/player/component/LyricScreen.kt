@@ -1031,7 +1031,7 @@ internal fun IncomingLyricLayer(
         useBlurEffect = showUpcomingLine == null,
         showTranslation = translationEnabled,
         showPhonetic = romanizationEnabled,
-        isVerbatim = (displayedLyrics.isVerbatim && smartWordByWordEnabled),
+        isVerbatim = lyricData.isVerbatim,
         topFadeHeight = topFadeHeight,
         bottomFadeHeight = bottomFadeHeight,
         contentModifier = contentModifier,
