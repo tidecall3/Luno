@@ -266,14 +266,14 @@ private fun MeshBackground(
     }
 
     LifecycleStartedEffect(
-        renderer, backgroundActive, album, autoMixAlbum, staticMode, isPlaying, shouldAnimate, fastAudioFrames,
+        renderer, backgroundActive, album, autoMixAlbum, staticMode,
     ) {
         // Never include elapsed hidden/stopped time in flow or crossfade progression.
         renderer.resetFrameClock()
         if (!backgroundActive) return@LifecycleStartedEffect
         runMeshFrames(
             intervalNanos = if (fastAudioFrames) 16_666_667L else 33_333_333L,
-            needsAnimation = { renderer.needsAnimation || (autoMixAlbum != null && isPlaying) },
+            needsAnimation = { renderer.needsAnimation || (autoMixAlbum != null && renderer.isPlaying) },
         ) { now ->
             val animatedMesh = renderer.needsAnimation
             renderer.advanceFrame(now)

@@ -97,7 +97,7 @@ fun PlayerActionToolbar(
     val sleepTimer = playerConnection.service.sleepTimer
     val sleepTimerEnabled = sleepTimer.isActive
 
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(2.dp))
 
     Row(
         horizontalArrangement = horizontalArrangement,
@@ -121,7 +121,7 @@ fun PlayerActionToolbar(
                         systemName = action.systemName,
                         contentDescription = stringResource(action.labelRes),
                         isSelected = queueVisible,
-                        iconSize = 22.dp,
+                        iconSize = 24.dp,
                         iconWeight = FontWeight.SemiBold,
                         pressedAlpha = pressedAlpha,
                         onClick = onPlaylistClick
@@ -140,7 +140,7 @@ fun PlayerActionToolbar(
 
                 PlayerAction.SLEEP_TIMER -> {
                     Box(
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(42.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         AnimatedContent(
@@ -181,8 +181,8 @@ fun PlayerActionToolbar(
                                         action.systemName,
                                         stringResource(action.labelRes),
                                         tint = Color.White,
-                                        size = 22.dp,
-                                        weight = FontWeight.Medium,
+                                        size = 24.dp,
+                                        weight = FontWeight.SemiBold,
                                     )
                                 }
                             }
@@ -199,8 +199,8 @@ fun PlayerActionToolbar(
                             action.systemName,
                             stringResource(action.labelRes),
                             tint = Color.White,
-                            size = 22.dp,
-                            weight = FontWeight.Medium,
+                            size = 24.dp,
+                            weight = FontWeight.SemiBold,
                         )
                     }
                 }
@@ -214,7 +214,7 @@ fun PlayerActionToolbar(
                             action.systemName,
                             stringResource(action.labelRes),
                             tint = Color.White,
-                            weight = FontWeight.Medium,
+                            weight = FontWeight.SemiBold,
                         )
                     }
                 }
@@ -228,8 +228,8 @@ fun PlayerActionToolbar(
                             action.systemName,
                             stringResource(action.labelRes),
                             tint = Color.White,
-                            size = 22.dp,
-                            weight = FontWeight.Medium,
+                            size = 24.dp,
+                            weight = FontWeight.SemiBold,
                         )
                     }
                 }
@@ -261,7 +261,7 @@ internal fun PlayerPlayModeButton(
                 target,
                 stringResource(com.ljyh.mei.R.string.player_action_play_mode),
                 tint = Color.White,
-                weight = FontWeight.Medium,
+                weight = FontWeight.SemiBold,
             )
         }
     }
@@ -274,7 +274,7 @@ internal fun PlayerPageActionButton(
     isSelected: Boolean,
     onClick: () -> Unit,
     iconSize: Dp = 24.dp,
-    iconWeight: FontWeight = FontWeight.Medium,
+    iconWeight: FontWeight = FontWeight.SemiBold,
     pressedAlpha: Float = 0.3f,
     enabled: Boolean = true,
     showSelectedBackground: Boolean = true,
@@ -328,7 +328,7 @@ fun ShadowedIconButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     Box(
         modifier = modifier
-            .size(48.dp)
+            .size(42.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
