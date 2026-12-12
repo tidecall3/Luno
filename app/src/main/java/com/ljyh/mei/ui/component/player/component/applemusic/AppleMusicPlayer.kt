@@ -202,10 +202,10 @@ fun AppleMusicPlayer(
     val sheetLayers = LocalPlayerSheet.current
     val sheetPresentation = rememberPlayerSheetPresentation(state)
     val expandPlayer: () -> Unit = { sheetLayers?.expand() }
-    PlayerStatusBarEffect(hideStatusBar = sheetExpanded && hideStatusBar)
     val sheetExpanded by remember(state, sheetLayers) {
         derivedStateOf { state.isExpanded && sheetLayers?.isTransitioning != true }
     }
+    PlayerStatusBarEffect(hideStatusBar = sheetExpanded && hideStatusBar)
     val sheetContentVisible by remember(state, sheetLayers) {
         derivedStateOf { state.isContentVisible || sheetLayers?.isTransitioning == true }
     }
