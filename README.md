@@ -7,10 +7,12 @@
 <p><strong>你的音乐，你的宇宙 · Your Music, Your Universe</strong></p>
 <p>在安卓上能用到的最像 Apple Music 的多音源音乐客户端</p>
 
-[https://img.shields.io/badge/Android-12%2B-3DDC84?style=flat-square&logo=android&logoColor=white]
-[https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white]
-[https://img.shields.io/badge/Design-Apple%20Music%20%2F%20iOS%2027-000000?style=flat-square&logo=apple&logoColor=white]
-[https://img.shields.io/badge/License-GPLv3-orange?style=flat-square]
+<p>
+  <img src="https://img.shields.io/badge/Android-12%2B-3DDC84?style=flat-square&logo=android&logoColor=white" />
+  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white" />
+  <img src="https://img.shields.io/badge/Design-Apple%20Music%20%2F%20iOS%2027-000000?style=flat-square&logo=apple&logoColor=white" />
+  <img src="https://img.shields.io/badge/License-GPLv3-orange?style=flat-square" />
+</p>
 
 </div>
 
@@ -18,38 +20,17 @@
 
 ## 软件界面预览
 
-<div align="center">
-<table>
-  <tr>
-    <td align="center"><b>全屏播放页</b></td>
-    <td align="center"><b>逐字歌词与快捷控制</b></td>
-    <td align="center"><b>AirPlay 液态玻璃弹窗</b></td>
-    <td align="center"><b>播放队列</b></td>
-    <td align="center"><b>首页推荐</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/player.jpg" width="160" alt="全屏播放页" /></td>
-    <td><img src="docs/screenshots/lyrics.jpg" width="160" alt="逐字歌词与快捷控制" /></td>
-    <td><img src="docs/screenshots/airplay.jpg" width="160" alt="AirPlay 液态玻璃弹窗" /></td>
-    <td><img src="docs/screenshots/queue.jpg" width="160" alt="播放队列" /></td>
-    <td><img src="docs/screenshots/home.jpg" width="160" alt="首页推荐" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>发现页</b></td>
-    <td align="center"><b>媒体库与歌曲</b></td>
-    <td align="center"><b>设置中心</b></td>
-    <td align="center"><b>播放页外观</b></td>
-    <td align="center"><b>歌词显示设置</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/discover.jpg" width="160" alt="发现页" /></td>
-    <td><img src="docs/screenshots/library.jpg" width="160" alt="媒体库与歌曲" /></td>
-    <td><img src="docs/screenshots/settings.jpg" width="160" alt="设置中心" /></td>
-    <td><img src="docs/screenshots/player_settings.jpg" width="160" alt="播放页外观" /></td>
-    <td><img src="docs/screenshots/lyrics_settings.jpg" width="160" alt="歌词显示设置" /></td>
-  </tr>
-</table>
-</div>
+| | | | |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/player.jpg" alt="全屏播放页" /> | <img src="docs/screenshots/lyrics.jpg" alt="逐字歌词与快捷控制" /> | <img src="docs/screenshots/airplay.jpg" alt="AirPlay 液态玻璃弹窗" /> | <img src="docs/screenshots/queue.jpg" alt="播放队列" /> |
+
+| | | | |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/home.jpg" alt="首页推荐" /> | <img src="docs/screenshots/discover.jpg" alt="发现页" /> | <img src="docs/screenshots/library.jpg" alt="媒体库与歌曲" /> | <img src="docs/screenshots/settings.jpg" alt="设置中心" /> |
+
+| | |
+| :---: | :---: |
+| <img src="docs/screenshots/player_settings.jpg" width="200" alt="播放页外观" /> | <img src="docs/screenshots/lyrics_settings.jpg" width="200" alt="歌词显示设置" /> |
 
 ---
 
