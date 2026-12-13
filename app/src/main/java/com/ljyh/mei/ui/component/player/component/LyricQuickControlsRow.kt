@@ -196,7 +196,7 @@ fun LyricQuickControlsRow(
                     )
                 )
                 .border(
-                    width = if (vocalExpanded) 1.2.dp else 0.6.dp,
+                    width = if (vocalExpanded) 1.2.dp else 0.7.dp,
                     brush = Brush.verticalGradient(
                         colors = listOf(
                             Color.White.copy(alpha = if (vocalExpanded) 0.88f else 0.30f),
@@ -277,7 +277,7 @@ fun LyricQuickControlsRow(
                     .height(34.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                val micTint = if ((vocalExpanded && fillFraction > 0.18f) || vocalLevel < 0.99f) Color(0xFF1F1F24) else Color.White.copy(alpha = 0.92f)
+                val micTint = if ((vocalExpanded && fillFraction > 0.18f) || vocalLevel < 0.99f) Color.White.copy(alpha = 0.98f) else Color.White.copy(alpha = 0.92f)
                 SingMicIcon(tint = micTint)
             }
         }
