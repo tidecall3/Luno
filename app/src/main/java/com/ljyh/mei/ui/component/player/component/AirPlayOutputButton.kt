@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,13 +48,16 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import coil3.compose.rememberAsyncImagePainter
-import io.github.neoruaa.glasmio.ui.GlasmioMenu
+import io.github.neoruaa.glasmio.glass.GlassSurface
 import kotlin.math.roundToInt
 
 private data class OutputRouteItem(
@@ -91,126 +95,143 @@ fun AirPlayOutputButton(
             audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
         }
     }
+    val popupWidth = (LocalConfiguration.current.screenWidthDp * 0.78f).dp
 
-    GlasmioMenu(
-        expanded = expanded,
-        onExpandedChange = { next ->
-            if (next) {
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .clickable {
                 currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
                 routes = queryOutputRoutes(audioManager)
                 onClick?.invoke()
-            }
-            expanded = next
-        },
-        onClosed = {},
-        itemCount = 6,
-        fullScreen = true,
-        centerHorizontally = true,
-        expandFromAnchor = Alignment.CenterHorizontally,
-        viewportBounds = null,
-        anchorEnabled = true,
-        anchor = { openMenu ->
-            Box(
-                modifier = modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .clickable { openMenu() },
-                contentAlignment = Alignment.Center
-            ) {
-                AirPlayIcon(tint = iconTint, modifier = Modifier.size(22.dp))
-            }
-        }
-    ) { _, close ->
-        Column(
-            modifier = Modifier
-                .width(308.dp)
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                expanded = true
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        AirPlayIcon(tint = iconTint, modifier = Modifier.size(22.dp))
+    }
+
+    if (expanded) {
+        Popup(
+            alignment = Alignment.BottomCenter,
+            properties = PopupProperties(focusable = true),
+            onDismissRequest = { expanded = false }
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(46.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White.copy(alpha = 0.14f))
-                ) {
-                    if (coverUrl.isNotBlank()) {
-                        Image(
-                            painter = rememberAsyncImagePainter(coverUrl),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title.ifBlank { "当前播放" },
-                        color = Color.White,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (artist.isNotBlank()) {
-                        Text(
-                            text = artist,
-                            color = Color.White.copy(alpha = 0.65f),
-                            fontSize = 13.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-
-            MasterVolumeRow(
-                volumeFraction = volFraction,
-                onVolumeChange = updateVolume
-            )
-
-            routes.filterNot { it.isActive }.forEach { route ->
-                InactiveRoutePill(
-                    title = route.name,
-                    isPhone = route.isPhone,
-                    onClick = {
-                        close()
-                        openMediaOutputSwitcher(context)
-                    }
-                )
-            }
-
-            routes.filter { it.isActive }.forEach { route ->
-                ActiveRouteVolumePill(
-                    title = route.name,
-                    isPhone = route.isPhone,
-                    volumeFraction = volFraction,
-                    onVolumeChange = updateVolume
-                )
-            }
-
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(Color.White.copy(alpha = 0.14f))
-                    .clickable {
-                        close()
-                        openMediaOutputSwitcher(context)
-                    },
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { expanded = false }
+                    ),
+                contentAlignment = Alignment.BottomCenter
             ) {
-                Text(
-                    text = "更多内容",
-                    color = Color.White.copy(alpha = 0.94f),
-                    fontSize = 14.5.sp,
-                    fontWeight = FontWeight.Medium
-                )
+                GlassSurface(
+                    shape = RoundedCornerShape(34.dp),
+                    modifier = Modifier
+                        .padding(bottom = 26.dp)
+                        .width(popupWidth)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {}
+                        )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(11.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color.White.copy(alpha = 0.14f))
+                            ) {
+                                if (coverUrl.isNotBlank()) {
+                                    Image(
+                                        painter = rememberAsyncImagePainter(coverUrl),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = title.ifBlank { "当前播放" },
+                                    color = Color.White,
+                                    fontSize = 15.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (artist.isNotBlank()) {
+                                    Text(
+                                        text = artist,
+                                        color = Color.White.copy(alpha = 0.65f),
+                                        fontSize = 13.5.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+
+                        MasterVolumeRow(
+                            volumeFraction = volFraction,
+                            onVolumeChange = updateVolume
+                        )
+
+                        routes.filterNot { it.isActive }.forEach { route ->
+                            InactiveRoutePill(
+                                title = route.name,
+                                isPhone = route.isPhone,
+                                onClick = {
+                                    expanded = false
+                                    openMediaOutputSwitcher(context)
+                                }
+                            )
+                        }
+
+                        routes.filter { it.isActive }.forEach { route ->
+                            ActiveRouteVolumePill(
+                                title = route.name,
+                                isPhone = route.isPhone,
+                                volumeFraction = volFraction,
+                                onVolumeChange = updateVolume
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(Color.White.copy(alpha = 0.14f))
+                                .clickable {
+                                    expanded = false
+                                    openMediaOutputSwitcher(context)
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "更多内容",
+                                color = Color.White.copy(alpha = 0.94f),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -233,7 +254,7 @@ private fun MasterVolumeRow(
         Box(
             modifier = Modifier
                 .weight(1f)
-                .height(22.dp)
+                .height(24.dp)
                 .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
                 .pointerInput(Unit) {
                     detectTapGestures { offset -> onVolumeChange(offset.x / widthPx) }
@@ -249,8 +270,8 @@ private fun MasterVolumeRow(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .height(4.5.dp)
+                    .clip(RoundedCornerShape(2.5.dp))
                     .background(Color.White.copy(alpha = 0.24f))
             ) {
                 Box(
@@ -278,8 +299,8 @@ private fun ActiveRouteVolumePill(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(46.dp)
-            .clip(RoundedCornerShape(23.dp))
+            .height(50.dp)
+            .clip(RoundedCornerShape(25.dp))
             .background(Color.White.copy(alpha = 0.28f))
             .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
             .pointerInput(Unit) {
@@ -302,15 +323,15 @@ private fun ActiveRouteVolumePill(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             DeviceGlyph(isPhone = isPhone, tint = dark)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
             Text(
                 text = title,
                 color = dark,
-                fontSize = 14.5.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -319,12 +340,12 @@ private fun ActiveRouteVolumePill(
             Spacer(Modifier.width(8.dp))
             Box(
                 modifier = Modifier
-                    .size(20.dp)
+                    .size(22.dp)
                     .clip(CircleShape)
                     .background(dark),
                 contentAlignment = Alignment.Center
             ) {
-                Canvas(modifier = Modifier.size(10.dp)) {
+                Canvas(modifier = Modifier.size(11.dp)) {
                     val p = Path().apply {
                         moveTo(size.width * 0.12f, size.height * 0.54f)
                         lineTo(size.width * 0.40f, size.height * 0.80f)
@@ -333,7 +354,7 @@ private fun ActiveRouteVolumePill(
                     drawPath(
                         path = p,
                         color = Color.White,
-                        style = Stroke(width = 1.9.dp.toPx(), cap = StrokeCap.Round)
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                     )
                 }
             }
@@ -350,19 +371,19 @@ private fun InactiveRoutePill(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(46.dp)
-            .clip(RoundedCornerShape(23.dp))
+            .height(50.dp)
+            .clip(RoundedCornerShape(25.dp))
             .background(Color.White.copy(alpha = 0.14f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         DeviceGlyph(isPhone = isPhone, tint = Color.White.copy(alpha = 0.92f))
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(12.dp))
         Text(
             text = title,
             color = Color.White.copy(alpha = 0.94f),
-            fontSize = 14.5.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -372,7 +393,7 @@ private fun InactiveRoutePill(
 
 @Composable
 private fun DeviceGlyph(isPhone: Boolean, tint: Color) {
-    Canvas(modifier = Modifier.size(18.dp)) {
+    Canvas(modifier = Modifier.size(20.dp)) {
         val w = size.width
         val h = size.height
         if (isPhone) {
@@ -381,13 +402,13 @@ private fun DeviceGlyph(isPhone: Boolean, tint: Color) {
                 topLeft = Offset(w * 0.26f, h * 0.10f),
                 size = Size(w * 0.48f, h * 0.80f),
                 cornerRadius = CornerRadius(w * 0.12f, w * 0.12f),
-                style = Stroke(width = 1.5.dp.toPx())
+                style = Stroke(width = 1.6.dp.toPx())
             )
             drawLine(
                 color = tint,
                 start = Offset(w * 0.42f, h * 0.20f),
                 end = Offset(w * 0.58f, h * 0.20f),
-                strokeWidth = 1.2.dp.toPx(),
+                strokeWidth = 1.3.dp.toPx(),
                 cap = StrokeCap.Round
             )
         } else {
@@ -407,7 +428,7 @@ private fun DeviceGlyph(isPhone: Boolean, tint: Color) {
 
 @Composable
 private fun SpeakerGlyph(high: Boolean, tint: Color) {
-    Canvas(modifier = Modifier.size(14.dp)) {
+    Canvas(modifier = Modifier.size(15.dp)) {
         val w = size.width
         val h = size.height
         val cone = Path().apply {
@@ -429,7 +450,7 @@ private fun SpeakerGlyph(high: Boolean, tint: Color) {
                     useCenter = false,
                     topLeft = Offset(w * (0.56f - r * 0.4f), h * (0.5f - r)),
                     size = Size(w * r * 1.4f, h * r * 2f),
-                    style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+                    style = Stroke(width = 1.3.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
         }
