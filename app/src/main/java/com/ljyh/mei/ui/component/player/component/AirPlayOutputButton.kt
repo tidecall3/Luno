@@ -7,7 +7,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -58,9 +58,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,7 +72,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import coil3.compose.rememberAsyncImagePainter
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -78,6 +81,10 @@ private data class OutputRouteItem(
     val isActive: Boolean,
     val isPhone: Boolean
 )
+
+private val AppleOutEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+private const val AIRPLAY_ANIM_MS = 480
+private const val AIRPLAY_EXIT_MS = 220
 
 @Composable
 fun AirPlayOutputButton(
@@ -89,10 +96,13 @@ fun AirPlayOutputButton(
     onClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
+    val density = LocalDensity.current
     val audioManager = remember {
         context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     }
     var expanded by remember { mutableStateOf(false) }
+    var anchorTopRootY by remember { mutableFloatStateOf(0f) }
     val maxVolume = remember {
         audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
     }
@@ -112,11 +122,18 @@ fun AirPlayOutputButton(
     val iconScope = rememberCoroutineScope()
     val iconScale = remember { Animatable(1f) }
     val waveProgress = remember { Animatable(0f) }
+    val badgeAlpha by animateFloatAsState(
+        targetValue = if (expanded) 1f else 0f,
+        animationSpec = tween(durationMillis = if (expanded) 240 else 180),
+        label = "airplayBadge"
+    )
 
-    // 关键：Popup 必须放在同一个 Box 内部，防止底部 Row(SpaceEvenly) 多出子节点把图标挤向左边
     Box(
         modifier = modifier
             .size(40.dp)
+            .onGloballyPositioned { coords ->
+                anchorTopRootY = coords.positionInRoot().y
+            }
             .clip(CircleShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -130,19 +147,30 @@ fun AirPlayOutputButton(
                     iconScale.snapTo(0.82f)
                     iconScale.animateTo(
                         targetValue = 1f,
-                        animationSpec = spring(dampingRatio = 0.48f, stiffness = 520f)
+                        animationSpec = spring(dampingRatio = 0.52f, stiffness = 420f)
                     )
                 }
                 iconScope.launch {
                     waveProgress.snapTo(0f)
                     waveProgress.animateTo(
                         targetValue = 1f,
-                        animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
+                        animationSpec = tween(durationMillis = AIRPLAY_ANIM_MS, easing = AppleOutEasing)
                     )
                 }
             },
         contentAlignment = Alignment.Center
     ) {
+        if (badgeAlpha > 0.01f) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .graphicsLayer { alpha = badgeAlpha }
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.30f))
+                    .border(0.7.dp, Color.White.copy(alpha = 0.44f), CircleShape)
+            )
+        }
+
         AirPlayIcon(
             tint = iconTint,
             waveProgress = waveProgress.value,
@@ -157,20 +185,29 @@ fun AirPlayOutputButton(
 
         if (expanded) {
             val scope = rememberCoroutineScope()
-            var entered by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) { entered = true }
-            val progress by animateFloatAsState(
-                targetValue = if (entered) 1f else 0f,
-                animationSpec = spring(dampingRatio = 0.80f, stiffness = 460f),
-                label = "airplayExpand"
-            )
+            val progress = remember { Animatable(0f) }
+            LaunchedEffect(Unit) {
+                progress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = AIRPLAY_ANIM_MS, easing = AppleOutEasing)
+                )
+            }
             val dismiss: (Boolean) -> Unit = { openSwitcher ->
                 scope.launch {
-                    entered = false
-                    delay(160)
+                    progress.animateTo(
+                        targetValue = 0f,
+                        animationSpec = tween(durationMillis = AIRPLAY_EXIT_MS, easing = AppleOutEasing)
+                    )
                     expanded = false
                     if (openSwitcher) openMediaOutputSwitcher(context)
                 }
+            }
+
+            val viewHeightPx = view.height.takeIf { it > 0 }?.toFloat() ?: 0f
+            val bottomGapDp = if (viewHeightPx > 0f && anchorTopRootY > 0f) {
+                with(density) { (viewHeightPx - anchorTopRootY).toDp() + 12.dp }.coerceIn(72.dp, 200.dp)
+            } else {
+                96.dp
             }
 
             Popup(
@@ -178,10 +215,11 @@ fun AirPlayOutputButton(
                 properties = PopupProperties(focusable = true),
                 onDismissRequest = { dismiss(false) }
             ) {
+                val p = progress.value.coerceIn(0f, 1f)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.28f * progress.coerceIn(0f, 1f)))
+                        .background(Color.Black.copy(alpha = 0.24f * p))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -191,15 +229,15 @@ fun AirPlayOutputButton(
                 ) {
                     Box(
                         modifier = Modifier
-                            .padding(bottom = 26.dp)
+                            .padding(bottom = bottomGapDp)
                             .width(popupWidth)
                             .graphicsLayer {
                                 transformOrigin = TransformOrigin(0.5f, 1f)
-                                val s = 0.76f + 0.24f * progress
+                                val s = 0.28f + 0.72f * p
                                 scaleX = s
                                 scaleY = s
-                                translationY = (1f - progress) * 44.dp.toPx()
-                                alpha = progress.coerceIn(0f, 1f)
+                                translationY = (1f - p) * 20.dp.toPx()
+                                alpha = (p * 1.35f).coerceIn(0f, 1f)
                             }
                             .clip(RoundedCornerShape(34.dp))
                             .background(
