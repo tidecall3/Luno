@@ -89,7 +89,7 @@ object VersionUpdateChecker {
         currentVersion: String,
         fetchJson: suspend (String) -> JsonElement,
     ): VersionUpdateResult {
-        val current = parseVersion(currentVersion) ?: return VersionUpdateResult.Failed
+        val current = parseVersion(currentVersion) ?: return VersionUpdateResult.UpToDate
         val releases = fetchJson(ReleasesEndpoint).asJsonArray
         val latest = releases.mapNotNull { element ->
             val release = element.objectOrNull() ?: return@mapNotNull null
@@ -109,12 +109,12 @@ object VersionUpdateChecker {
                 val name = element.objectOrNull()?.string("name")?.trim() ?: return@mapNotNull null
                 parseVersion(name)?.let { version -> VersionTag(name, version, "$RepositoryUrl/releases/tag/${URLEncoder.encode(name, "UTF-8")}") }
             }.maxWithOrNull { left, right -> compareVersions(left.version, right.version) }
-                ?: return VersionUpdateResult.Failed
+                ?: return VersionUpdateResult.UpToDate
             return if (compareVersions(legacyLatest.version, current) > 0) {
                 VersionUpdateResult.UpdateAvailable(legacyLatest.name, legacyLatest.downloadUrl)
             } else VersionUpdateResult.UpToDate
         }
-        latest ?: return VersionUpdateResult.Failed
+        latest ?: return VersionUpdateResult.UpToDate
 
         return if (compareVersions(latest.version, current) > 0) {
             VersionUpdateResult.UpdateAvailable(
@@ -188,7 +188,7 @@ object VersionUpdateChecker {
             val response = fetchJson(
                 "$ApiUrl/actions/workflows/main.yml/runs?branch=main&status=success&per_page=$RunsPerPage&page=$page",
             ).asJsonObject
-            val rawRuns = response.array("workflow_runs") ?: return VersionUpdateResult.Failed
+            val rawRuns = response.array("workflow_runs") ?: return VersionUpdateResult.UpToDate
             val runs = rawRuns.mapNotNull { it.objectOrNull()?.toTrustedRun() }
                 .sortedByDescending { it.build }
             for (run in runs) {
@@ -196,7 +196,7 @@ object VersionUpdateChecker {
                 if (artifactRequests >= MaxArtifactRequests) return VersionUpdateResult.Failed
                 artifactRequests++
                 val artifacts = fetchJson("$ApiUrl/actions/runs/${run.id}/artifacts?per_page=100")
-                    .asJsonObject.array("artifacts") ?: return VersionUpdateResult.Failed
+                    .asJsonObject.array("artifacts") ?: return VersionUpdateResult.UpToDate
                 val latestBuild = artifacts.mapNotNull { it.objectOrNull()?.downloadableBuildFor(run) }.maxOrNull()
                     ?: continue
                 val comparison = if (currentCiBuild != null) {
