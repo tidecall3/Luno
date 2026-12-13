@@ -31,7 +31,7 @@ class VocalReductionAudioProcessor : BaseAudioProcessor() {
         val remaining = inputBuffer.remaining()
         if (remaining == 0) return
         val out = replaceOutputBuffer(remaining)
-        val level = vocalLevel
+        val level = VocalReductionController.vocalLevel.value
         if (bypassed || level >= 0.99f) {
             out.put(inputBuffer)
             out.flip()
