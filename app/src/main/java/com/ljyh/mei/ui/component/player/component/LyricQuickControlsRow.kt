@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -70,32 +71,34 @@ fun LyricQuickControlsRow(
     val density = LocalDensity.current
     var expanded by remember { mutableStateOf(false) }
     var vocalExpanded by remember { mutableStateOf(false) }
+    var overscrollY by remember { mutableFloatStateOf(0f) }
 
     val capsuleHeight by animateDpAsState(
-        targetValue = if (vocalExpanded) 124.dp else 34.dp,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f),
+        targetValue = if (vocalExpanded) 132.dp else 34.dp,
+        animationSpec = spring(dampingRatio = 0.68f, stiffness = 430f),
         label = "vocalCapsuleHeight",
     )
     val capsuleWidth by animateDpAsState(
-        targetValue = if (vocalExpanded) 42.dp else 34.dp,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f),
+        targetValue = if (vocalExpanded) 44.dp else 34.dp,
+        animationSpec = spring(dampingRatio = 0.68f, stiffness = 430f),
         label = "vocalCapsuleWidth",
     )
     val capsuleCorner by animateDpAsState(
-        targetValue = if (vocalExpanded) 18.dp else 10.dp,
-        animationSpec = spring(dampingRatio = 0.78f, stiffness = 460f),
+        targetValue = if (vocalExpanded) 20.dp else 10.dp,
+        animationSpec = spring(dampingRatio = 0.75f, stiffness = 460f),
         label = "vocalCapsuleCorner",
     )
     val capsuleScale by animateFloatAsState(
-        targetValue = if (vocalExpanded) 1.05f else 1f,
-        animationSpec = spring(dampingRatio = 0.65f, stiffness = 500f),
+        targetValue = if (vocalExpanded) 1.08f else 1f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 520f),
         label = "vocalCapsuleScale",
     )
-    val fillFraction by animateFloatAsState(
-        targetValue = vocalLevel.coerceIn(0f, 1f),
-        animationSpec = spring(dampingRatio = 0.85f, stiffness = 620f),
-        label = "vocalFill",
+    val stretchY by animateFloatAsState(
+        targetValue = 1f + (abs(overscrollY) * 0.08f).coerceAtMost(0.14f),
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 480f),
+        label = "vocalStretchY",
     )
+    val fillFraction = vocalLevel.coerceIn(0f, 1f)
 
     Row(
         modifier = modifier
@@ -163,28 +166,29 @@ fun LyricQuickControlsRow(
             )
         }
 
-        // 右侧：按住展开的动效液态玻璃竖向胶囊滑块（松手自动收回）
+        // 右侧：按住展开 + 0ms 跟手 + 橡皮筋拉伸动效的液态玻璃胶囊
         val shape = RoundedCornerShape(capsuleCorner)
         Box(
             modifier = Modifier
                 .width(capsuleWidth)
                 .height(capsuleHeight)
                 .graphicsLayer {
-                    scaleX = capsuleScale
-                    scaleY = capsuleScale
+                    scaleX = capsuleScale / (1f + (stretchY - 1f) * 0.35f)
+                    scaleY = capsuleScale * stretchY
+                    translationY = -overscrollY * 8f
                     transformOrigin = TransformOrigin(0.5f, 1f)
                 }
                 .then(
-                    if (vocalExpanded) Modifier.shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.28f))
+                    if (vocalExpanded) Modifier.shadow(22.dp, shape, ambientColor = Color.Black.copy(alpha = 0.34f))
                     else Modifier
                 )
                 .clip(shape)
                 .background(
                     Brush.verticalGradient(
                         colors = if (vocalExpanded) listOf(
-                            Color.White.copy(alpha = 0.34f),
-                            Color(0xFF20242D).copy(alpha = 0.38f),
-                            Color.White.copy(alpha = 0.22f),
+                            Color.White.copy(alpha = 0.42f),
+                            Color(0xFF1A1E28).copy(alpha = 0.42f),
+                            Color.White.copy(alpha = 0.26f),
                         ) else listOf(
                             Color.White.copy(alpha = 0.20f),
                             Color.White.copy(alpha = 0.14f),
@@ -192,18 +196,18 @@ fun LyricQuickControlsRow(
                     )
                 )
                 .border(
-                    width = if (vocalExpanded) 1.dp else 0.6.dp,
+                    width = if (vocalExpanded) 1.2.dp else 0.6.dp,
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color.White.copy(alpha = if (vocalExpanded) 0.72f else 0.30f),
-                            Color.White.copy(alpha = 0.18f),
-                            Color.White.copy(alpha = if (vocalExpanded) 0.42f else 0.24f),
+                            Color.White.copy(alpha = if (vocalExpanded) 0.88f else 0.30f),
+                            Color.White.copy(alpha = if (vocalExpanded) 0.26f else 0.18f),
+                            Color.White.copy(alpha = if (vocalExpanded) 0.56f else 0.24f),
                         )
                     ),
                     shape = shape,
                 )
                 .pointerInput(Unit) {
-                    val dragRangePx = with(density) { 112.dp.toPx() }
+                    val dragRangePx = with(density) { 120.dp.toPx() }
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         vocalExpanded = true
@@ -215,13 +219,20 @@ fun LyricQuickControlsRow(
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
                             if (!change.pressed) {
                                 vocalExpanded = false
+                                overscrollY = 0f
                                 break
                             }
                             val dy = startY - change.position.y
-                            if (abs(dy) > 4f || isDragging) {
+                            if (abs(dy) > 3f || isDragging) {
                                 isDragging = true
                                 change.consume()
-                                VocalReductionController.setLevel((startLevel + dy / dragRangePx).coerceIn(0f, 1f))
+                                val raw = startLevel + dy / dragRangePx
+                                overscrollY = when {
+                                    raw > 1f -> (raw - 1f).coerceAtMost(1f)
+                                    raw < 0f -> raw.coerceAtLeast(-1f)
+                                    else -> 0f
+                                }
+                                VocalReductionController.setLevel(raw.coerceIn(0f, 1f))
                             }
                         }
                     }
@@ -236,11 +247,28 @@ fun LyricQuickControlsRow(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color.White.copy(alpha = 0.96f),
-                                    Color.White.copy(alpha = 0.80f),
+                                    Color.White.copy(alpha = 0.98f),
+                                    Color.White.copy(alpha = 0.78f),
                                 )
                             )
                         ),
+                )
+                // 玻璃内部斜向高光层
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.22f),
+                                    Color.Transparent,
+                                    Color.White.copy(alpha = 0.08f),
+                                ),
+                                start = Offset(0f, 0f),
+                                end = Offset(120f, 360f),
+                            )
+                        )
                 )
             }
             Box(
@@ -249,7 +277,7 @@ fun LyricQuickControlsRow(
                     .height(34.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                val micTint = if (vocalExpanded && fillFraction > 0.2f || vocalLevel < 0.99f) Color(0xFF1F1F24) else Color.White.copy(alpha = 0.92f)
+                val micTint = if ((vocalExpanded && fillFraction > 0.18f) || vocalLevel < 0.99f) Color(0xFF1F1F24) else Color.White.copy(alpha = 0.92f)
                 SingMicIcon(tint = micTint)
             }
         }
