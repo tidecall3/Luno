@@ -7,8 +7,8 @@ import android.media.AudioManager
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -37,34 +37,38 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.rememberAsyncImagePainter
 import io.github.neoruaa.glasmio.ui.GlasmioMenu
-import io.github.neoruaa.glasmio.ui.GlasmioMenuItem
 import kotlin.math.roundToInt
 
 private data class OutputRouteItem(
     val name: String,
-    val subtitle: String,
-    val isActive: Boolean
+    val isActive: Boolean,
+    val isPhone: Boolean
 )
 
 @Composable
 fun AirPlayOutputButton(
     modifier: Modifier = Modifier,
     iconTint: Color = Color.White,
+    title: String = "",
+    artist: String = "",
+    coverUrl: String = "",
     onClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -79,8 +83,14 @@ fun AirPlayOutputButton(
         mutableIntStateOf(audioManager.getStreamVolume(AudioManager.STREAM_MUSIC))
     }
     var routes by remember { mutableStateOf(queryOutputRoutes(audioManager)) }
-    val activeRoute = routes.firstOrNull { it.isActive } ?: routes.first()
-    val otherRoutes = routes.filterNot { it === activeRoute }
+    val volFraction = (currentVolume.toFloat() / maxVolume.toFloat()).coerceIn(0f, 1f)
+    val updateVolume: (Float) -> Unit = { frac ->
+        val target = (frac.coerceIn(0f, 1f) * maxVolume).roundToInt()
+        if (target != currentVolume) {
+            currentVolume = target
+            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        }
+    }
 
     GlasmioMenu(
         expanded = expanded,
@@ -93,7 +103,7 @@ fun AirPlayOutputButton(
             expanded = next
         },
         onClosed = {},
-        itemCount = otherRoutes.size + 2,
+        itemCount = 6,
         fullScreen = true,
         centerHorizontally = true,
         expandFromAnchor = Alignment.CenterHorizontally,
@@ -110,29 +120,63 @@ fun AirPlayOutputButton(
                 AirPlayIcon(tint = iconTint, modifier = Modifier.size(22.dp))
             }
         }
-    ) { childBackdrop, close ->
+    ) { _, close ->
         Column(
             modifier = Modifier
-                .width(292.dp)
-                .padding(horizontal = 10.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .width(308.dp)
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            ActiveDeviceVolumePill(
-                title = activeRoute.name,
-                volumeFraction = currentVolume.toFloat() / maxVolume.toFloat(),
-                onVolumeFractionChange = { frac ->
-                    val target = (frac.coerceIn(0f, 1f) * maxVolume).roundToInt()
-                    if (target != currentVolume) {
-                        currentVolume = target
-                        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color.White.copy(alpha = 0.14f))
+                ) {
+                    if (coverUrl.isNotBlank()) {
+                        Image(
+                            painter = rememberAsyncImagePainter(coverUrl),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
                 }
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title.ifBlank { "当前播放" },
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (artist.isNotBlank()) {
+                        Text(
+                            text = artist,
+                            color = Color.White.copy(alpha = 0.65f),
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            MasterVolumeRow(
+                volumeFraction = volFraction,
+                onVolumeChange = updateVolume
             )
 
-            otherRoutes.forEach { route ->
-                InactiveDevicePill(
+            routes.filterNot { it.isActive }.forEach { route ->
+                InactiveRoutePill(
                     title = route.name,
-                    subtitle = route.subtitle,
+                    isPhone = route.isPhone,
                     onClick = {
                         close()
                         openMediaOutputSwitcher(context)
@@ -140,15 +184,254 @@ fun AirPlayOutputButton(
                 )
             }
 
-            GlasmioMenuItem(
-                title = "系统音频输出",
-                onClick = {
-                    close()
-                    openMediaOutputSwitcher(context)
+            routes.filter { it.isActive }.forEach { route ->
+                ActiveRouteVolumePill(
+                    title = route.name,
+                    isPhone = route.isPhone,
+                    volumeFraction = volFraction,
+                    onVolumeChange = updateVolume
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color.White.copy(alpha = 0.14f))
+                    .clickable {
+                        close()
+                        openMediaOutputSwitcher(context)
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "更多内容",
+                    color = Color.White.copy(alpha = 0.94f),
+                    fontSize = 14.5.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MasterVolumeRow(
+    volumeFraction: Float,
+    onVolumeChange: (Float) -> Unit
+) {
+    var widthPx by remember { mutableFloatStateOf(1f) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        SpeakerGlyph(high = false, tint = Color.White.copy(alpha = 0.55f))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(22.dp)
+                .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
+                .pointerInput(Unit) {
+                    detectTapGestures { offset -> onVolumeChange(offset.x / widthPx) }
+                }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures { change, _ ->
+                        change.consume()
+                        onVolumeChange(change.position.x / widthPx)
+                    }
                 },
-                checked = false,
-                backdrop = childBackdrop
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Color.White.copy(alpha = 0.24f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(volumeFraction.coerceIn(0f, 1f))
+                        .background(Color.White.copy(alpha = 0.92f))
+                )
+            }
+        }
+        SpeakerGlyph(high = true, tint = Color.White.copy(alpha = 0.55f))
+    }
+}
+
+@Composable
+private fun ActiveRouteVolumePill(
+    title: String,
+    isPhone: Boolean,
+    volumeFraction: Float,
+    onVolumeChange: (Float) -> Unit
+) {
+    var widthPx by remember { mutableFloatStateOf(1f) }
+    val dark = Color(0xFF1C1C1E)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(46.dp)
+            .clip(RoundedCornerShape(23.dp))
+            .background(Color.White.copy(alpha = 0.28f))
+            .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
+            .pointerInput(Unit) {
+                detectTapGestures { offset -> onVolumeChange(offset.x / widthPx) }
+            }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures { change, _ ->
+                    change.consume()
+                    onVolumeChange(change.position.x / widthPx)
+                }
+            }
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(volumeFraction.coerceIn(0f, 1f))
+                .background(Color.White.copy(alpha = 0.88f))
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            DeviceGlyph(isPhone = isPhone, tint = dark)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = title,
+                color = dark,
+                fontSize = 14.5.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
+            Spacer(Modifier.width(8.dp))
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(dark),
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(modifier = Modifier.size(10.dp)) {
+                    val p = Path().apply {
+                        moveTo(size.width * 0.12f, size.height * 0.54f)
+                        lineTo(size.width * 0.40f, size.height * 0.80f)
+                        lineTo(size.width * 0.88f, size.height * 0.22f)
+                    }
+                    drawPath(
+                        path = p,
+                        color = Color.White,
+                        style = Stroke(width = 1.9.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InactiveRoutePill(
+    title: String,
+    isPhone: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(46.dp)
+            .clip(RoundedCornerShape(23.dp))
+            .background(Color.White.copy(alpha = 0.14f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        DeviceGlyph(isPhone = isPhone, tint = Color.White.copy(alpha = 0.92f))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = title,
+            color = Color.White.copy(alpha = 0.94f),
+            fontSize = 14.5.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun DeviceGlyph(isPhone: Boolean, tint: Color) {
+    Canvas(modifier = Modifier.size(18.dp)) {
+        val w = size.width
+        val h = size.height
+        if (isPhone) {
+            drawRoundRect(
+                color = tint,
+                topLeft = Offset(w * 0.26f, h * 0.10f),
+                size = Size(w * 0.48f, h * 0.80f),
+                cornerRadius = CornerRadius(w * 0.12f, w * 0.12f),
+                style = Stroke(width = 1.5.dp.toPx())
+            )
+            drawLine(
+                color = tint,
+                start = Offset(w * 0.42f, h * 0.20f),
+                end = Offset(w * 0.58f, h * 0.20f),
+                strokeWidth = 1.2.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        } else {
+            drawCircle(
+                color = tint,
+                radius = w * 0.36f,
+                center = Offset(w * 0.5f, h * 0.52f)
+            )
+            drawOval(
+                color = tint.copy(alpha = 0.35f),
+                topLeft = Offset(w * 0.30f, h * 0.18f),
+                size = Size(w * 0.40f, h * 0.14f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SpeakerGlyph(high: Boolean, tint: Color) {
+    Canvas(modifier = Modifier.size(14.dp)) {
+        val w = size.width
+        val h = size.height
+        val cone = Path().apply {
+            moveTo(w * 0.12f, h * 0.36f)
+            lineTo(w * 0.36f, h * 0.36f)
+            lineTo(w * 0.58f, h * 0.18f)
+            lineTo(w * 0.58f, h * 0.82f)
+            lineTo(w * 0.36f, h * 0.64f)
+            lineTo(w * 0.12f, h * 0.64f)
+            close()
+        }
+        drawPath(path = cone, color = tint)
+        if (high) {
+            listOf(0.22f, 0.38f).forEach { r ->
+                drawArc(
+                    color = tint,
+                    startAngle = -45f,
+                    sweepAngle = 90f,
+                    useCenter = false,
+                    topLeft = Offset(w * (0.56f - r * 0.4f), h * (0.5f - r)),
+                    size = Size(w * r * 1.4f, h * r * 2f),
+                    style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
         }
     }
 }
@@ -185,151 +468,6 @@ private fun AirPlayIcon(tint: Color, modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun ActiveDeviceVolumePill(
-    title: String,
-    volumeFraction: Float,
-    onVolumeFractionChange: (Float) -> Unit
-) {
-    var widthPx by remember { mutableFloatStateOf(1f) }
-    val pct = (volumeFraction.coerceIn(0f, 1f) * 100f).roundToInt()
-    val clamped = volumeFraction.coerceIn(0.14f, 1f)
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(58.dp)
-            .clip(RoundedCornerShape(29.dp))
-            .background(Color.White.copy(alpha = 0.14f))
-            .border(
-                width = 0.75.dp,
-                color = Color.White.copy(alpha = 0.34f),
-                shape = RoundedCornerShape(29.dp)
-            )
-            .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
-            .pointerInput(Unit) {
-                detectTapGestures { offset ->
-                    onVolumeFractionChange(offset.x / widthPx)
-                }
-            }
-            .pointerInput(Unit) {
-                detectHorizontalDragGestures { change, _ ->
-                    change.consume()
-                    onVolumeFractionChange(change.position.x / widthPx)
-                }
-            }
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(clamped)
-                .padding(3.dp)
-                .clip(RoundedCornerShape(26.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.34f),
-                            Color.White.copy(alpha = 0.24f)
-                        )
-                    )
-                )
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    color = Color.White,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "$pct%",
-                    color = Color.White.copy(alpha = 0.72f),
-                    fontSize = 11.5.sp
-                )
-            }
-            Spacer(Modifier.width(10.dp))
-            Box(
-                modifier = Modifier
-                    .size(22.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.94f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Canvas(modifier = Modifier.size(11.dp)) {
-                    val p = Path().apply {
-                        moveTo(size.width * 0.12f, size.height * 0.54f)
-                        lineTo(size.width * 0.40f, size.height * 0.80f)
-                        lineTo(size.width * 0.88f, size.height * 0.22f)
-                    }
-                    drawPath(
-                        path = p,
-                        color = Color(0xFF1A1A1D),
-                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun InactiveDevicePill(
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .clip(RoundedCornerShape(26.dp))
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(
-                width = 0.65.dp,
-                color = Color.White.copy(alpha = 0.22f),
-                shape = RoundedCornerShape(26.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                color = Color.White.copy(alpha = 0.92f),
-                fontSize = 14.5.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (subtitle.isNotBlank()) {
-                Text(
-                    text = subtitle,
-                    color = Color.White.copy(alpha = 0.56f),
-                    fontSize = 11.sp,
-                    maxLines = 1
-                )
-            }
-        }
-        Spacer(Modifier.width(10.dp))
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(CircleShape)
-                .border(1.4.dp, Color.White.copy(alpha = 0.48f), CircleShape)
-        )
-    }
-}
-
 private fun queryOutputRoutes(audioManager: AudioManager): List<OutputRouteItem> {
     val devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
     val bluetooth = devices.firstOrNull {
@@ -347,22 +485,20 @@ private fun queryOutputRoutes(audioManager: AudioManager): List<OutputRouteItem>
     val btName = bluetooth?.productName?.toString()?.takeIf { it.isNotBlank() }
     val wiredName = wired?.productName?.toString()?.takeIf { it.isNotBlank() } ?: "有线 / USB 耳机"
 
-    val list = mutableListOf<OutputRouteItem>()
-    when {
-        bluetooth != null -> {
-            list.add(OutputRouteItem(btName ?: "蓝牙音频", "已连接", true))
-            list.add(OutputRouteItem("本机扬声器", "轻触切换", false))
-        }
-        wired != null -> {
-            list.add(OutputRouteItem(wiredName, "已连接", true))
-            list.add(OutputRouteItem("本机扬声器", "轻触切换", false))
-        }
-        else -> {
-            list.add(OutputRouteItem("本机扬声器", "当前输出", true))
-            list.add(OutputRouteItem("蓝牙设备", "前往配对或切换", false))
-        }
+    return when {
+        bluetooth != null -> listOf(
+            OutputRouteItem("本机扬声器", isActive = false, isPhone = true),
+            OutputRouteItem(btName ?: "蓝牙音频", isActive = true, isPhone = false)
+        )
+        wired != null -> listOf(
+            OutputRouteItem("本机扬声器", isActive = false, isPhone = true),
+            OutputRouteItem(wiredName, isActive = true, isPhone = false)
+        )
+        else -> listOf(
+            OutputRouteItem("蓝牙设备", isActive = false, isPhone = false),
+            OutputRouteItem("本机扬声器", isActive = true, isPhone = true)
+        )
     }
-    return list
 }
 
 private fun openMediaOutputSwitcher(context: Context) {
