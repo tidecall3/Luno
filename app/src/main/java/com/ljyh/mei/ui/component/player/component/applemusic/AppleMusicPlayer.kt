@@ -806,6 +806,7 @@ fun AppleMusicPlayer(
                                 position = { stateContainer.sliderPosition.toLong() },
                                 duration = { stateContainer.duration },
                                 isPlaying = isPlaying,
+                        showLyricQuickControls = showLyrics,
                                 playbackState = playbackState,
                                 playerConnection = stateContainer.playerConnection,
                                 lyricsVisible = showLyrics,
