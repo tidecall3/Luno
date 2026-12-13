@@ -236,7 +236,29 @@ fun PlayerActionToolbar(
 }
 
 @Composable
-                    AirPlayOutputButton()
+internal fun PlayerPlayModeButton(
+    playMode: PlayMode,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    pressedAlpha: Float = 0.3f,
+) {
+    ShadowedIconButton(
+        modifier = modifier,
+        pressedAlpha = pressedAlpha,
+        onClick = onClick,
+    ) {
+        val systemName = when (playMode) {
+            PlayMode.REPEAT_MODE_ONE -> "repeat.1"
+            PlayMode.REPEAT_MODE_ALL -> "repeat"
+            PlayMode.SHUFFLE_MODE_ALL -> "shuffle"
+        }
+        AnimatedContent(targetState = systemName, label = "PlayModeIcon") { target ->
+            SfIcon(
+                target,
+                stringResource(com.ljyh.mei.R.string.player_action_play_mode),
+                tint = Color.White,
+                weight = FontWeight.SemiBold,
+            )
         }
     }
 }
