@@ -119,7 +119,7 @@ private const val DimLyricBrightness = 0.4f
 private const val BrowsingLyricBrightness = 0.72f
 private const val LyricBrightnessSteps = 96
 private const val MaxLyricBlurDistance = 4
-private val LyricRowSeparation = 1.dp
+private val LyricRowSeparation = 22.dp
 private const val LyricBlurStepsPerPx = 2
 private const val MaxCachedLyricBlurPx = 24
 // Brightness and blur share the native row-focus timing curve.

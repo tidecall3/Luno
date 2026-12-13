@@ -21,10 +21,10 @@ class VocalReductionAudioProcessor : BaseAudioProcessor() {
     var bypassed: Boolean = false
 
     override fun onConfigure(inputAudioFormat: AudioFormat): AudioFormat {
-        return if (
-            inputAudioFormat.encoding == C.ENCODING_PCM_16BIT &&
-            inputAudioFormat.channelCount == 2
-        ) {
+        val supportedEncoding =
+            inputAudioFormat.encoding == C.ENCODING_PCM_16BIT ||
+            inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
+        return if (supportedEncoding && inputAudioFormat.channelCount == 2) {
             inputAudioFormat
         } else {
             AudioFormat.NOT_SET
@@ -43,18 +43,33 @@ class VocalReductionAudioProcessor : BaseAudioProcessor() {
             return
         }
 
-        while (inputBuffer.remaining() >= 4) {
-            val left = inputBuffer.short.toFloat()
-            val right = inputBuffer.short.toFloat()
-            val mid = (left + right) * 0.5f
-            val side = (left - right) * 0.5f
-            val newMid = mid * level
-            val outL = (newMid + side).roundToInt()
-                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-            val outR = (newMid - side).roundToInt()
-                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-            outputBuffer.putShort(outL)
-            outputBuffer.putShort(outR)
+        // 用平方曲线让中后段人声衰减更明显
+        val midGain = level * level
+
+        if (inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) {
+            while (inputBuffer.remaining() >= 8) {
+                val left = inputBuffer.float
+                val right = inputBuffer.float
+                val mid = (left + right) * 0.5f
+                val side = (left - right) * 0.5f
+                val newMid = mid * midGain
+                outputBuffer.putFloat((newMid + side).coerceIn(-1f, 1f))
+                outputBuffer.putFloat((newMid - side).coerceIn(-1f, 1f))
+            }
+        } else {
+            while (inputBuffer.remaining() >= 4) {
+                val left = inputBuffer.short.toFloat()
+                val right = inputBuffer.short.toFloat()
+                val mid = (left + right) * 0.5f
+                val side = (left - right) * 0.5f
+                val newMid = mid * midGain
+                val outL = (newMid + side).roundToInt()
+                    .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                val outR = (newMid - side).roundToInt()
+                    .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                outputBuffer.putShort(outL)
+                outputBuffer.putShort(outR)
+            }
         }
         outputBuffer.flip()
     }
