@@ -275,7 +275,13 @@ fun AppleMusicPlayer(
         // --- 1. 定义关键尺寸参数 ---
 
         // B. Normal Expanded
-        val statusBarTop = with(density) { WindowInsets.statusBars.getTop(this).toFloat() }
+    val statusBarTop = maxOf(
+        with(density) { WindowInsets.statusBars.getTop(this).toFloat() },
+        androidx.compose.ui.platform.LocalContext.current.resources.let { res ->
+            val id = res.getIdentifier("status_bar_height", "dimen", "android")
+            if (id > 0) res.getDimensionPixelSize(id).toFloat() else 0f
+        }
+    )
         val topSafeArea = (statusBarTop - (playerBoundsInRoot?.top ?: 0f)).coerceAtLeast(0f)
 
         val bottomControlsHeightDp = if (isCompactControls) 220.dp else 300.dp

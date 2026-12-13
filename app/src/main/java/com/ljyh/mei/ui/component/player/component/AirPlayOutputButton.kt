@@ -6,9 +6,12 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
 import android.provider.Settings
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -29,11 +32,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,10 +46,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -57,7 +65,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import coil3.compose.rememberAsyncImagePainter
-import io.github.neoruaa.glasmio.glass.GlassSurface
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private data class OutputRouteItem(
@@ -113,26 +122,65 @@ fun AirPlayOutputButton(
     }
 
     if (expanded) {
+        val scope = rememberCoroutineScope()
+        var entered by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { entered = true }
+        val progress by animateFloatAsState(
+            targetValue = if (entered) 1f else 0f,
+            animationSpec = spring(dampingRatio = 0.80f, stiffness = 460f),
+            label = "airplayExpand"
+        )
+        val dismiss: (Boolean) -> Unit = { openSwitcher ->
+            scope.launch {
+                entered = false
+                delay(160)
+                expanded = false
+                if (openSwitcher) openMediaOutputSwitcher(context)
+            }
+        }
+
         Popup(
             alignment = Alignment.BottomCenter,
             properties = PopupProperties(focusable = true),
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { dismiss(false) }
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.28f * progress.coerceIn(0f, 1f)))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                        onClick = { expanded = false }
+                        onClick = { dismiss(false) }
                     ),
                 contentAlignment = Alignment.BottomCenter
             ) {
-                GlassSurface(
-                    shape = RoundedCornerShape(34.dp),
+                Box(
                     modifier = Modifier
                         .padding(bottom = 26.dp)
                         .width(popupWidth)
+                        .graphicsLayer {
+                            transformOrigin = TransformOrigin(0.5f, 1f)
+                            val s = 0.76f + 0.24f * progress
+                            scaleX = s
+                            scaleY = s
+                            translationY = (1f - progress) * 44.dp.toPx()
+                            alpha = progress.coerceIn(0f, 1f)
+                        }
+                        .clip(RoundedCornerShape(34.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color(0xCC3C3939),
+                                    Color(0xD42A2828)
+                                )
+                            )
+                        )
+                        .border(
+                            width = 0.6.dp,
+                            color = Color.White.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(34.dp)
+                        )
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -153,7 +201,7 @@ fun AirPlayOutputButton(
                                 modifier = Modifier
                                     .size(52.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(Color.White.copy(alpha = 0.14f))
+                                    .background(Color.White.copy(alpha = 0.12f))
                             ) {
                                 if (coverUrl.isNotBlank()) {
                                     Image(
@@ -177,7 +225,7 @@ fun AirPlayOutputButton(
                                 if (artist.isNotBlank()) {
                                     Text(
                                         text = artist,
-                                        color = Color.White.copy(alpha = 0.65f),
+                                        color = Color.White.copy(alpha = 0.62f),
                                         fontSize = 13.5.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -195,10 +243,7 @@ fun AirPlayOutputButton(
                             InactiveRoutePill(
                                 title = route.name,
                                 isPhone = route.isPhone,
-                                onClick = {
-                                    expanded = false
-                                    openMediaOutputSwitcher(context)
-                                }
+                                onClick = { dismiss(true) }
                             )
                         }
 
@@ -216,11 +261,8 @@ fun AirPlayOutputButton(
                                 .fillMaxWidth()
                                 .height(48.dp)
                                 .clip(RoundedCornerShape(24.dp))
-                                .background(Color.White.copy(alpha = 0.14f))
-                                .clickable {
-                                    expanded = false
-                                    openMediaOutputSwitcher(context)
-                                },
+                                .background(Color.White.copy(alpha = 0.11f))
+                                .clickable { dismiss(true) },
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -250,7 +292,7 @@ private fun MasterVolumeRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        SpeakerGlyph(high = false, tint = Color.White.copy(alpha = 0.55f))
+        SpeakerGlyph(high = false, tint = Color.White.copy(alpha = 0.52f))
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -272,7 +314,7 @@ private fun MasterVolumeRow(
                     .fillMaxWidth()
                     .height(4.5.dp)
                     .clip(RoundedCornerShape(2.5.dp))
-                    .background(Color.White.copy(alpha = 0.24f))
+                    .background(Color.White.copy(alpha = 0.22f))
             ) {
                 Box(
                     modifier = Modifier
@@ -282,7 +324,7 @@ private fun MasterVolumeRow(
                 )
             }
         }
-        SpeakerGlyph(high = true, tint = Color.White.copy(alpha = 0.55f))
+        SpeakerGlyph(high = true, tint = Color.White.copy(alpha = 0.52f))
     }
 }
 
@@ -301,7 +343,7 @@ private fun ActiveRouteVolumePill(
             .fillMaxWidth()
             .height(50.dp)
             .clip(RoundedCornerShape(25.dp))
-            .background(Color.White.copy(alpha = 0.28f))
+            .background(Color.White.copy(alpha = 0.24f))
             .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
             .pointerInput(Unit) {
                 detectTapGestures { offset -> onVolumeChange(offset.x / widthPx) }
@@ -317,7 +359,7 @@ private fun ActiveRouteVolumePill(
             modifier = Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(volumeFraction.coerceIn(0f, 1f))
-                .background(Color.White.copy(alpha = 0.88f))
+                .background(Color.White.copy(alpha = 0.90f))
         )
 
         Row(
@@ -373,7 +415,7 @@ private fun InactiveRoutePill(
             .fillMaxWidth()
             .height(50.dp)
             .clip(RoundedCornerShape(25.dp))
-            .background(Color.White.copy(alpha = 0.14f))
+            .background(Color.White.copy(alpha = 0.11f))
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically
