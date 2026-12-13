@@ -12,7 +12,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,8 +51,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import io.github.neoruaa.glasmio.ui.GlasmioMenu
+import io.github.neoruaa.glasmio.ui.GlasmioMenuItem
 import kotlin.math.roundToInt
 
 private data class OutputRouteItem(
@@ -69,26 +68,88 @@ fun AirPlayOutputButton(
     onClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    var showSheet by remember { mutableStateOf(false) }
-
-    Box(
-        modifier = modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .clickable {
-                onClick?.invoke()
-                showSheet = true
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        AirPlayIcon(tint = iconTint, modifier = Modifier.size(22.dp))
+    val audioManager = remember {
+        context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     }
+    var expanded by remember { mutableStateOf(false) }
+    val maxVolume = remember {
+        audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+    }
+    var currentVolume by remember {
+        mutableIntStateOf(audioManager.getStreamVolume(AudioManager.STREAM_MUSIC))
+    }
+    var routes by remember { mutableStateOf(queryOutputRoutes(audioManager)) }
+    val activeRoute = routes.firstOrNull { it.isActive } ?: routes.first()
+    val otherRoutes = routes.filterNot { it === activeRoute }
 
-    if (showSheet) {
-        AirPlayLiquidGlassSheet(
-            context = context,
-            onDismiss = { showSheet = false }
-        )
+    GlasmioMenu(
+        expanded = expanded,
+        onExpandedChange = { next ->
+            if (next) {
+                currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+                routes = queryOutputRoutes(audioManager)
+                onClick?.invoke()
+            }
+            expanded = next
+        },
+        onClosed = {},
+        itemCount = otherRoutes.size + 2,
+        fullScreen = true,
+        centerHorizontally = true,
+        expandFromAnchor = Alignment.CenterHorizontally,
+        viewportBounds = null,
+        anchorEnabled = true,
+        anchor = { openMenu ->
+            Box(
+                modifier = modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable { openMenu() },
+                contentAlignment = Alignment.Center
+            ) {
+                AirPlayIcon(tint = iconTint, modifier = Modifier.size(22.dp))
+            }
+        }
+    ) { childBackdrop, close ->
+        Column(
+            modifier = Modifier
+                .width(292.dp)
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ActiveDeviceVolumePill(
+                title = activeRoute.name,
+                volumeFraction = currentVolume.toFloat() / maxVolume.toFloat(),
+                onVolumeFractionChange = { frac ->
+                    val target = (frac.coerceIn(0f, 1f) * maxVolume).roundToInt()
+                    if (target != currentVolume) {
+                        currentVolume = target
+                        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+                    }
+                }
+            )
+
+            otherRoutes.forEach { route ->
+                InactiveDevicePill(
+                    title = route.name,
+                    subtitle = route.subtitle,
+                    onClick = {
+                        close()
+                        openMediaOutputSwitcher(context)
+                    }
+                )
+            }
+
+            GlasmioMenuItem(
+                title = "系统音频输出",
+                onClick = {
+                    close()
+                    openMediaOutputSwitcher(context)
+                },
+                checked = false,
+                backdrop = childBackdrop
+            )
+        }
     }
 }
 
@@ -125,133 +186,6 @@ private fun AirPlayIcon(tint: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun AirPlayLiquidGlassSheet(
-    context: Context,
-    onDismiss: () -> Unit
-) {
-    val audioManager = remember {
-        context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-    }
-    val maxVolume = remember {
-        audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-    }
-    var currentVolume by remember {
-        mutableIntStateOf(audioManager.getStreamVolume(AudioManager.STREAM_MUSIC))
-    }
-    val routes = remember { queryOutputRoutes(audioManager) }
-    val activeRoute = routes.firstOrNull { it.isActive } ?: routes.first()
-    val otherRoutes = routes.filterNot { it === activeRoute }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.42f))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDismiss
-                ),
-            contentAlignment = Alignment.BottomCenter
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 28.dp)
-                    .clip(RoundedCornerShape(34.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color(0xCC2C2C30),
-                                Color(0xD91A1A1D)
-                            )
-                        )
-                    )
-                    .border(
-                        width = 0.8.dp,
-                        color = Color.White.copy(alpha = 0.22f),
-                        shape = RoundedCornerShape(34.dp)
-                    )
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {}
-                    )
-                    .padding(horizontal = 16.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "扬声器与电视",
-                        color = Color.White.copy(alpha = 0.88f),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = "完成",
-                        color = Color.White.copy(alpha = 0.72f),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clickable { onDismiss() }
-                    )
-                }
-
-                ActiveDeviceVolumePill(
-                    title = activeRoute.name,
-                    volumeFraction = currentVolume.toFloat() / maxVolume.toFloat(),
-                    onVolumeFractionChange = { frac ->
-                        val target = (frac.coerceIn(0f, 1f) * maxVolume).roundToInt()
-                        if (target != currentVolume) {
-                            currentVolume = target
-                            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
-                        }
-                    }
-                )
-
-                otherRoutes.forEach { route ->
-                    InactiveDevicePill(
-                        title = route.name,
-                        subtitle = route.subtitle,
-                        onClick = { openMediaOutputSwitcher(context) }
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Color.White.copy(alpha = 0.12f))
-                        .border(
-                            width = 0.7.dp,
-                            color = Color.White.copy(alpha = 0.18f),
-                            shape = RoundedCornerShape(24.dp)
-                        )
-                        .clickable { openMediaOutputSwitcher(context) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "切换系统音频输出",
-                        color = Color.White.copy(alpha = 0.92f),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun ActiveDeviceVolumePill(
     title: String,
     volumeFraction: Float,
@@ -259,17 +193,18 @@ private fun ActiveDeviceVolumePill(
 ) {
     var widthPx by remember { mutableFloatStateOf(1f) }
     val pct = (volumeFraction.coerceIn(0f, 1f) * 100f).roundToInt()
+    val clamped = volumeFraction.coerceIn(0.14f, 1f)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(62.dp)
-            .clip(RoundedCornerShape(31.dp))
+            .height(58.dp)
+            .clip(RoundedCornerShape(29.dp))
             .background(Color.White.copy(alpha = 0.14f))
             .border(
-                width = 0.9.dp,
-                color = Color.White.copy(alpha = 0.28f),
-                shape = RoundedCornerShape(31.dp)
+                width = 0.75.dp,
+                color = Color.White.copy(alpha = 0.34f),
+                shape = RoundedCornerShape(29.dp)
             )
             .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
             .pointerInput(Unit) {
@@ -287,7 +222,9 @@ private fun ActiveDeviceVolumePill(
         Box(
             modifier = Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(volumeFraction.coerceIn(0f, 1f))
+                .fillMaxWidth(clamped)
+                .padding(3.dp)
+                .clip(RoundedCornerShape(26.dp))
                 .background(
                     Brush.horizontalGradient(
                         listOf(
@@ -301,7 +238,7 @@ private fun ActiveDeviceVolumePill(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -314,20 +251,20 @@ private fun ActiveDeviceVolumePill(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "音量 $pct%",
+                    text = "$pct%",
                     color = Color.White.copy(alpha = 0.72f),
-                    fontSize = 12.sp
+                    fontSize = 11.5.sp
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
             Box(
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(22.dp)
                     .clip(CircleShape)
-                    .background(Color.White),
+                    .background(Color.White.copy(alpha = 0.94f)),
                 contentAlignment = Alignment.Center
             ) {
-                Canvas(modifier = Modifier.size(12.dp)) {
+                Canvas(modifier = Modifier.size(11.dp)) {
                     val p = Path().apply {
                         moveTo(size.width * 0.12f, size.height * 0.54f)
                         lineTo(size.width * 0.40f, size.height * 0.80f)
@@ -336,7 +273,7 @@ private fun ActiveDeviceVolumePill(
                     drawPath(
                         path = p,
                         color = Color(0xFF1A1A1D),
-                        style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                     )
                 }
             }
@@ -353,23 +290,23 @@ private fun InactiveDevicePill(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(58.dp)
-            .clip(RoundedCornerShape(29.dp))
+            .height(52.dp)
+            .clip(RoundedCornerShape(26.dp))
             .background(Color.White.copy(alpha = 0.08f))
             .border(
-                width = 0.7.dp,
-                color = Color.White.copy(alpha = 0.16f),
-                shape = RoundedCornerShape(29.dp)
+                width = 0.65.dp,
+                color = Color.White.copy(alpha = 0.22f),
+                shape = RoundedCornerShape(26.dp)
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White.copy(alpha = 0.90f),
-                fontSize = 15.sp,
+                color = Color.White.copy(alpha = 0.92f),
+                fontSize = 14.5.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -378,17 +315,17 @@ private fun InactiveDevicePill(
                 Text(
                     text = subtitle,
                     color = Color.White.copy(alpha = 0.56f),
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     maxLines = 1
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(10.dp))
         Box(
             modifier = Modifier
-                .size(22.dp)
+                .size(20.dp)
                 .clip(CircleShape)
-                .border(1.5.dp, Color.White.copy(alpha = 0.45f), CircleShape)
+                .border(1.4.dp, Color.White.copy(alpha = 0.48f), CircleShape)
         )
     }
 }
