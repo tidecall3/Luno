@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -293,7 +294,8 @@ internal fun PlayerPageActionButton(
                         compositingStrategy = CompositingStrategy.Offscreen
                     } else Modifier
                 )
-                .background(if (selectedBackground) Color.White else Color.Transparent, CircleShape),
+                .background(if (selectedBackground) Color.White.copy(alpha = 0.30f) else Color.Transparent, CircleShape)
+                .border(0.7.dp, if (selectedBackground) Color.White.copy(alpha = 0.44f) else Color.Transparent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             SfIcon(

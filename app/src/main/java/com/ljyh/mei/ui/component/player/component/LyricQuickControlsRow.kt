@@ -120,18 +120,18 @@ fun LyricQuickControlsRow(
             anchorEnabled = true,
             anchor = { onClick ->
                 val active = translationEnabled || romanizationEnabled
-                val iconTint = if (active) Color(0xFF1F1F24) else Color.White.copy(alpha = 0.92f)
+                val iconTint = Color.White.copy(alpha = if (active) 0.98f else 0.92f)
                 Box(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(
-                            if (active) Color.White.copy(alpha = 0.85f)
+                            if (active) Color.White.copy(alpha = 0.28f)
                             else Color.White.copy(alpha = 0.16f)
                         )
                         .border(
-                            width = 0.6.dp,
-                            color = Color.White.copy(alpha = if (active) 0.55f else 0.24f),
+                            width = 0.7.dp,
+                            color = Color.White.copy(alpha = if (active) 0.48f else 0.30f),
                             shape = RoundedCornerShape(10.dp),
                         )
                         .clickable(
