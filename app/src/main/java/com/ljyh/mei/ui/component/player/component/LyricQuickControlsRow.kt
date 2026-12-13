@@ -57,6 +57,8 @@ fun LyricQuickControlsRow(
     val (translationEnabled, onTranslationEnabled) = rememberPreference(LyricTranslationEnabledKey, true)
     val (romanizationEnabled, onRomanizationEnabled) = rememberPreference(LyricRomanizationEnabledKey, false)
     val vocalLevel by VocalReductionController.vocalLevel.collectAsState()
+    val showQuickControls by VocalReductionController.showQuickControls.collectAsState()
+    if (!showQuickControls) return
 
     var expanded by remember { mutableStateOf(false) }
     var vocalExpanded by remember { mutableStateOf(false) }

@@ -64,6 +64,7 @@ fun PlayerControlsSection(
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
+    com.ljyh.mei.playback.VocalReductionController.showQuickControls.value = showLyricQuickControls
         PlayerProgressSection(position, duration, isPlaying, playerConnection, onProgressTrackTopChanged,
             onQualityMenuVisibilityChanged, viewportBounds = viewportBounds)
 
@@ -146,7 +147,7 @@ internal fun PlayerProgressSection(
     ).value
     val currentPosition = position()
     val currentDuration = duration()
-        if (showLyricQuickControls) { LyricQuickControlsRow(viewportBounds = viewportBounds) }
+        LyricQuickControlsRow(viewportBounds = viewportBounds)
     val progressPadding = horizontalPadding ?: if (progressBarStyle == ProgressBarStyle.LINEAR) {
         AppleMusicDimensions.progressInset
     } else PlayerHorizontalPadding + 8.dp
