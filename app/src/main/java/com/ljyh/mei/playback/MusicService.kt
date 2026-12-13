@@ -1914,7 +1914,13 @@ class MusicService : MediaLibraryService(),
                     .setAudioProcessorChain(
                         DefaultAudioSink.DefaultAudioProcessorChain(
                             if (mode == AudioOutputMode.UsbBitPerfect) emptyArray()
-                            else arrayOf(TenBandEqualizerProcessor(equalizerConfigurationState)),
+                                        else arrayOf(
+                                            TenBandEqualizerProcessor(equalizerConfigurationState),
+                                            VocalReductionAudioProcessor().also { vp ->
+                                                vp.vocalLevel = VocalReductionController.vocalLevel.value
+                                                VocalReductionController.onChanged = { vp.vocalLevel = it }
+                                            }
+                                        ),
                             SilenceSkippingAudioProcessor(2_000_000, 0.01f, 2_000_000, 0, 256),
                             SonicAudioProcessor(),
                         ),
