@@ -1857,7 +1857,15 @@ class MusicService : MediaLibraryService(),
         ProfileAudioOutputProvider(mode, when (mode) {
             AudioOutputMode.AAudio -> NativeAudioOutputProvider(this, useOpenSles = false)
             AudioOutputMode.OpenSLES -> NativeAudioOutputProvider(this, useOpenSles = true)
-            else -> AudioTrackAudioOutputProvider.Builder(this).build()
+                else -> AudioTrackAudioOutputProvider.Builder(this)
+                    .setAudioTrackBufferSizeProvider(
+                        androidx.media3.exoplayer.audio.DefaultAudioTrackBufferSizeProvider.Builder()
+                            .setMinPcmBufferDurationUs(50_000)
+                            .setMaxPcmBufferDurationUs(100_000)
+                            .setPcmBufferMultiplicationFactor(2)
+                            .build()
+                    )
+                    .build()
         })
 
     /** Reopen both physical outputs without replacing the queue or its entry identities. */
