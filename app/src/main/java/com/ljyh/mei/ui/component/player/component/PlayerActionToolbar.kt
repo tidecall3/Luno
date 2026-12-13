@@ -109,13 +109,21 @@ fun PlayerActionToolbar(
 
         actions.filter { it.availableFor(currentMetadata, owner) }.forEach { action ->
             when (action) {
-                PlayerAction.PLAY_MODE -> {
+                            PlayerAction.PLAY_MODE -> {
+                                PlayerPlayModeButton(
+                                    playMode = playMode,
+                                    pressedAlpha = pressedAlpha,
+                                    onClick = { playerConnection.switchPlayMode() },
+                                )
+                            }
+
+                            PlayerAction.AIRPLAY -> {
                                 AirPlayOutputButton(
                                     title = currentMetadata?.title.orEmpty(),
                                     artist = currentMetadata?.artists?.joinToString(" & ") { it.name }.orEmpty(),
                                     coverUrl = currentMetadata?.coverUrl.orEmpty()
                                 )
-                }
+                            }
 
                 PlayerAction.QUEUE -> {
                     PlayerPageActionButton(

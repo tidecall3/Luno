@@ -6,8 +6,11 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
 import android.provider.Settings
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -67,6 +70,7 @@ import androidx.compose.ui.window.PopupProperties
 import coil3.compose.rememberAsyncImagePainter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private data class OutputRouteItem(
@@ -105,172 +109,203 @@ fun AirPlayOutputButton(
         }
     }
     val popupWidth = (LocalConfiguration.current.screenWidthDp * 0.78f).dp
+    val iconScope = rememberCoroutineScope()
+    val iconScale = remember { Animatable(1f) }
+    val waveProgress = remember { Animatable(0f) }
 
+    // 关键：Popup 必须放在同一个 Box 内部，防止底部 Row(SpaceEvenly) 多出子节点把图标挤向左边
     Box(
         modifier = modifier
             .size(40.dp)
             .clip(CircleShape)
-            .clickable {
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) {
                 currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
                 routes = queryOutputRoutes(audioManager)
                 onClick?.invoke()
                 expanded = true
+                iconScope.launch {
+                    iconScale.snapTo(0.82f)
+                    iconScale.animateTo(
+                        targetValue = 1f,
+                        animationSpec = spring(dampingRatio = 0.48f, stiffness = 520f)
+                    )
+                }
+                iconScope.launch {
+                    waveProgress.snapTo(0f)
+                    waveProgress.animateTo(
+                        targetValue = 1f,
+                        animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
+                    )
+                }
             },
         contentAlignment = Alignment.Center
     ) {
-        AirPlayIcon(tint = iconTint, modifier = Modifier.size(22.dp))
-    }
-
-    if (expanded) {
-        val scope = rememberCoroutineScope()
-        var entered by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) { entered = true }
-        val progress by animateFloatAsState(
-            targetValue = if (entered) 1f else 0f,
-            animationSpec = spring(dampingRatio = 0.80f, stiffness = 460f),
-            label = "airplayExpand"
+        AirPlayIcon(
+            tint = iconTint,
+            waveProgress = waveProgress.value,
+            isActive = expanded,
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer {
+                    scaleX = iconScale.value
+                    scaleY = iconScale.value
+                }
         )
-        val dismiss: (Boolean) -> Unit = { openSwitcher ->
-            scope.launch {
-                entered = false
-                delay(160)
-                expanded = false
-                if (openSwitcher) openMediaOutputSwitcher(context)
-            }
-        }
 
-        Popup(
-            alignment = Alignment.BottomCenter,
-            properties = PopupProperties(focusable = true),
-            onDismissRequest = { dismiss(false) }
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.28f * progress.coerceIn(0f, 1f)))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { dismiss(false) }
-                    ),
-                contentAlignment = Alignment.BottomCenter
+        if (expanded) {
+            val scope = rememberCoroutineScope()
+            var entered by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { entered = true }
+            val progress by animateFloatAsState(
+                targetValue = if (entered) 1f else 0f,
+                animationSpec = spring(dampingRatio = 0.80f, stiffness = 460f),
+                label = "airplayExpand"
+            )
+            val dismiss: (Boolean) -> Unit = { openSwitcher ->
+                scope.launch {
+                    entered = false
+                    delay(160)
+                    expanded = false
+                    if (openSwitcher) openMediaOutputSwitcher(context)
+                }
+            }
+
+            Popup(
+                alignment = Alignment.BottomCenter,
+                properties = PopupProperties(focusable = true),
+                onDismissRequest = { dismiss(false) }
             ) {
                 Box(
                     modifier = Modifier
-                        .padding(bottom = 26.dp)
-                        .width(popupWidth)
-                        .graphicsLayer {
-                            transformOrigin = TransformOrigin(0.5f, 1f)
-                            val s = 0.76f + 0.24f * progress
-                            scaleX = s
-                            scaleY = s
-                            translationY = (1f - progress) * 44.dp.toPx()
-                            alpha = progress.coerceIn(0f, 1f)
-                        }
-                        .clip(RoundedCornerShape(34.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color(0xCC3C3939),
-                                    Color(0xD42A2828)
-                                )
-                            )
-                        )
-                        .border(
-                            width = 0.6.dp,
-                            color = Color.White.copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(34.dp)
-                        )
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.28f * progress.coerceIn(0f, 1f)))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                            onClick = {}
-                        )
+                            onClick = { dismiss(false) }
+                        ),
+                    contentAlignment = Alignment.BottomCenter
                 ) {
-                    Column(
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(11.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(52.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Color.White.copy(alpha = 0.12f))
-                            ) {
-                                if (coverUrl.isNotBlank()) {
-                                    Image(
-                                        painter = rememberAsyncImagePainter(coverUrl),
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                }
+                            .padding(bottom = 26.dp)
+                            .width(popupWidth)
+                            .graphicsLayer {
+                                transformOrigin = TransformOrigin(0.5f, 1f)
+                                val s = 0.76f + 0.24f * progress
+                                scaleX = s
+                                scaleY = s
+                                translationY = (1f - progress) * 44.dp.toPx()
+                                alpha = progress.coerceIn(0f, 1f)
                             }
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = title.ifBlank { "当前播放" },
-                                    color = Color.White,
-                                    fontSize = 15.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                            .clip(RoundedCornerShape(34.dp))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        Color(0xCC3C3939),
+                                        Color(0xD42A2828)
+                                    )
                                 )
-                                if (artist.isNotBlank()) {
+                            )
+                            .border(
+                                width = 0.6.dp,
+                                color = Color.White.copy(alpha = 0.16f),
+                                shape = RoundedCornerShape(34.dp)
+                            )
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {}
+                            )
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(11.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(52.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color.White.copy(alpha = 0.12f))
+                                ) {
+                                    if (coverUrl.isNotBlank()) {
+                                        Image(
+                                            painter = rememberAsyncImagePainter(coverUrl),
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = artist,
-                                        color = Color.White.copy(alpha = 0.62f),
-                                        fontSize = 13.5.sp,
+                                        text = title.ifBlank { "当前播放" },
+                                        color = Color.White,
+                                        fontSize = 15.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
+                                    if (artist.isNotBlank()) {
+                                        Text(
+                                            text = artist,
+                                            color = Color.White.copy(alpha = 0.62f),
+                                            fontSize = 13.5.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
                             }
-                        }
 
-                        MasterVolumeRow(
-                            volumeFraction = volFraction,
-                            onVolumeChange = updateVolume
-                        )
-
-                        routes.filterNot { it.isActive }.forEach { route ->
-                            InactiveRoutePill(
-                                title = route.name,
-                                isPhone = route.isPhone,
-                                onClick = { dismiss(true) }
-                            )
-                        }
-
-                        routes.filter { it.isActive }.forEach { route ->
-                            ActiveRouteVolumePill(
-                                title = route.name,
-                                isPhone = route.isPhone,
+                            MasterVolumeRow(
                                 volumeFraction = volFraction,
                                 onVolumeChange = updateVolume
                             )
-                        }
 
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(Color.White.copy(alpha = 0.11f))
-                                .clickable { dismiss(true) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "更多内容",
-                                color = Color.White.copy(alpha = 0.94f),
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium
-                            )
+                            routes.filterNot { it.isActive }.forEach { route ->
+                                InactiveRoutePill(
+                                    title = route.name,
+                                    isPhone = route.isPhone,
+                                    onClick = { dismiss(true) }
+                                )
+                            }
+
+                            routes.filter { it.isActive }.forEach { route ->
+                                ActiveRouteVolumePill(
+                                    title = route.name,
+                                    isPhone = route.isPhone,
+                                    volumeFraction = volFraction,
+                                    onVolumeChange = updateVolume
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(Color.White.copy(alpha = 0.11f))
+                                    .clickable { dismiss(true) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "更多内容",
+                                    color = Color.White.copy(alpha = 0.94f),
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
                         }
                     }
                 }
@@ -500,24 +535,36 @@ private fun SpeakerGlyph(high: Boolean, tint: Color) {
 }
 
 @Composable
-private fun AirPlayIcon(tint: Color, modifier: Modifier = Modifier) {
+private fun AirPlayIcon(
+    tint: Color,
+    waveProgress: Float = 0f,
+    isActive: Boolean = false,
+    modifier: Modifier = Modifier
+) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
         val stroke = w * 0.085f
         val cx = w * 0.5f
         val cy = h * 0.48f
+        val baseAlpha = if (isActive) 1f else 0.90f
 
-        listOf(0.42f, 0.28f, 0.14f).forEach { factor ->
+        val rings = listOf(0.14f, 0.28f, 0.42f)
+        rings.forEachIndexed { idx, factor ->
             val r = w * factor
+            val centerWave = (idx + 1) / 3.4f
+            val pulse = if (waveProgress > 0f && waveProgress < 1f) {
+                (1f - abs(waveProgress - centerWave) * 3.5f).coerceIn(0f, 1f)
+            } else 0f
+            val alpha = (baseAlpha * (0.72f + 0.28f * pulse)).coerceIn(0f, 1f)
             drawArc(
-                color = tint,
+                color = tint.copy(alpha = if (waveProgress > 0f && waveProgress < 1f) alpha else tint.alpha * baseAlpha),
                 startAngle = 138f,
                 sweepAngle = 264f,
                 useCenter = false,
                 topLeft = Offset(cx - r, cy - r),
                 size = Size(r * 2f, r * 2f),
-                style = Stroke(width = stroke, cap = StrokeCap.Round)
+                style = Stroke(width = stroke * (1f + 0.32f * pulse), cap = StrokeCap.Round)
             )
         }
 
@@ -527,7 +574,7 @@ private fun AirPlayIcon(tint: Color, modifier: Modifier = Modifier) {
             lineTo(cx + w * 0.23f, h * 0.90f)
             close()
         }
-        drawPath(path = tri, color = tint)
+        drawPath(path = tri, color = tint.copy(alpha = tint.alpha * baseAlpha))
     }
 }
 

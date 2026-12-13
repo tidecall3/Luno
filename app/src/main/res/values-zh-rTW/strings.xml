@@ -75,6 +75,7 @@
     <string name="more_action_comments">檢視留言</string>
     <string name="more_actions_title">更多操作</string>
     <string name="player_action_play_mode">播放模式</string>
+    <string name="player_action_airplay">AirPlay</string>
     <string name="player_action_queue">播放佇列</string>
     <string name="queue_title">接下來播放 · %1$d</string>
     <string name="queue_empty">播放佇列為空</string>

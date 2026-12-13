@@ -75,6 +75,7 @@
   <string name="more_action_comments">コメントを表示</string>
   <string name="more_actions_title">その他のアクション</string>
   <string name="player_action_play_mode">再生モード</string>
+    <string name="player_action_airplay">AirPlay</string>
   <string name="player_action_queue">キューを再生</string>
   <string name="queue_title">次に再生 · %1$d</string>
   <string name="queue_empty">再生キューは空です</string>
