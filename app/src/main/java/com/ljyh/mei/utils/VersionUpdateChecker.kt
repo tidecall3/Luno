@@ -26,6 +26,9 @@ sealed interface VersionUpdateResult {
         val requiresLogin: Boolean = false,
         val currentBuildLabel: String? = null,
         val comparisonKnown: Boolean = true,
+        val apkSizeBytes: Long = 0L,
+        val publishedAt: String? = null,
+        val releaseNotes: List<String> = emptyList(),
     ) : VersionUpdateResult
 
     data object UpToDate : VersionUpdateResult
@@ -98,8 +101,12 @@ object VersionUpdateChecker {
             }
             val name = release.string("tag_name")?.trim() ?: return@mapNotNull null
             val version = parseVersion(name) ?: return@mapNotNull null
-            val downloadUrl = release.apkDownloadUrl() ?: return@mapNotNull null
-            VersionTag(name, version, downloadUrl)
+            val asset = release.apkAsset() ?: return@mapNotNull null
+            val downloadUrl = asset.string("browser_download_url") ?: return@mapNotNull null
+            val apkSize = asset.long("size") ?: 0L
+            val published = release.string("published_at")?.substringBefore('T')?.takeIf { it.isNotBlank() }
+            val notes = parseReleaseNotes(release.string("body"))
+            VersionTag(name, version, downloadUrl, apkSize, published, notes)
         }
             .maxWithOrNull { left, right ->
             compareVersions(left.version, right.version)
@@ -120,6 +127,9 @@ object VersionUpdateChecker {
             VersionUpdateResult.UpdateAvailable(
                 latestTag = latest.name,
                 releaseUrl = latest.downloadUrl,
+                apkSizeBytes = latest.apkSizeBytes,
+                publishedAt = latest.publishedAt,
+                releaseNotes = latest.releaseNotes,
             )
         } else {
             VersionUpdateResult.UpToDate
@@ -347,6 +357,17 @@ object VersionUpdateChecker {
         return CiBuild(run.build.number, attempt)
     }
 
+    private fun parseReleaseNotes(body: String?): List<String> {
+        if (body.isNullOrBlank()) return emptyList()
+        return body.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") }
+            .map { it.removePrefix("- ").removePrefix("* ").removePrefix("• ").trim() }
+            .filter { it.isNotEmpty() }
+            .take(12)
+            .toList()
+    }
+
     private fun JsonElement.objectOrNull(): JsonObject? = takeIf { isJsonObject }?.asJsonObject
 
     private fun JsonObject.string(key: String): String? =
@@ -386,11 +407,17 @@ object VersionUpdateChecker {
         val name: String,
         val version: ComparableVersion,
         val downloadUrl: String,
+        val apkSizeBytes: Long = 0L,
+        val publishedAt: String? = null,
+        val releaseNotes: List<String> = emptyList(),
     )
 
     private data class ReleaseBuild(
         val build: CiBuild,
         val downloadUrl: String,
+        val apkSizeBytes: Long = 0L,
+        val publishedAt: String? = null,
+        val releaseNotes: List<String> = emptyList(),
         val headSha: String?,
     )
 

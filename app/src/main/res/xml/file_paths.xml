@@ -3,4 +3,5 @@
     <!-- 对应 context.filesDir -->
     <files-path name="app_logs" path="app_logs/" />
     <files-path name="crash_logs" path="crash_logs/" />
+    <cache-path name="updates" path="updates/" />
 </paths>
