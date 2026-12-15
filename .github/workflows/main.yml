@@ -207,7 +207,7 @@ jobs:
           commit: ${{ github.sha }}
           generateReleaseNotes: false
           makeLatest: false
-          name: MeiloX Prerelease
+          name: Luno Prerelease
           prerelease: true
           removeArtifacts: true
           replacesArtifacts: true

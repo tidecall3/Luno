@@ -35,14 +35,19 @@ jobs:
 
       - name: Build & Sign Release APK
         working-directory: MeiloX
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew -Pglasmio.source=false -Pglasmio.version=latest.release :app:assembleRelease --no-daemon
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          keytool -genkeypair -v -keystore release.keystore -alias meilox -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=MeiloX,O=MeiloX,C=CN"
+          echo "$SIGNING_KEY" | base64 -d > release.keystore
           RAW_APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
           "$BUILD_TOOLS/zipalign" -p -f 4 "$RAW_APK" app/build/outputs/apk/release/Luno-aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks release.keystore --ks-pass pass:android --key-pass pass:android --out app/build/outputs/apk/release/Luno-1.0.0-Release.apk app/build/outputs/apk/release/Luno-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks release.keystore --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --ks-key-alias "$KEY_ALIAS" --out app/build/outputs/apk/release/Luno-1.0.0-Release.apk app/build/outputs/apk/release/Luno-aligned.apk
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
