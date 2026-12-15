@@ -222,7 +222,7 @@
   <string name="general_export_music_u">サインインセッションをコピー</string>
   <string name="general_export_music_u_description">現在のアカウントの MUSIC_U の値をクリップボードにコピーします。</string>
   <string name="clipboard_link_title">音楽リンクが見つかりました</string>
-  <string name="clipboard_link_message">クリップボードのリンクを MeiloX で開きますか？</string>
+  <string name="clipboard_link_message">クリップボードのリンクを Luno で開きますか？</string>
   <string name="clipboard_listen_title">一緒に聴くの招待が見つかりました</string>
   <string name="clipboard_listen_message">参加する前に、クリップボードの招待を確認しますか？</string>
   <string name="clipboard_ignore">無視</string>
@@ -334,7 +334,7 @@
   <string name="recognition_source_microphone">マイク</string>
   <string name="recognition_source_playback">内部オーディオ</string>
   <string name="recognition_playback_ready">このデバイスで音声を再生</string>
-  <string name="recognition_playback_hint">キャプチャを許可するアプリの音声を聴き取るには、Android のキャプチャ確認を承認してください。MeiloX がキャプチャするのは音声のみです。</string>
+  <string name="recognition_playback_hint">キャプチャを許可するアプリの音声を聴き取るには、Android のキャプチャ確認を承認してください。Luno がキャプチャするのは音声のみです。</string>
   <string name="recognition_panel_channel">曲の認識コントロール</string>
   <string name="recognition_panel_open">通知コントロールを開く</string>
   <string name="recognition_panel_ready">音楽を認識する準備ができました</string>
@@ -344,7 +344,7 @@
   <string name="recognition_panel_reauthorize">アクセスを再度許可</string>
   <string name="recognition_active">音楽を認識中</string>
   <string name="recognition_result_notifications">曲の認識結果</string>
-  <string name="recognition_notifications_disabled">この画面以外で結果を受け取るには、Android の設定で MeiloX の通知を許可してください。</string>
+  <string name="recognition_notifications_disabled">この画面以外で結果を受け取るには、Android の設定で Luno の通知を許可してください。</string>
   <string name="recognition_no_match_detail">曲のはっきりした部分を再生して、再度お試しください。</string>
   <string name="recognition_no_playback_audio">内部音声がキャプチャされませんでした</string>
   <string name="recognition_record_permission_denied">曲の認識を開始するには、音声録音を許可してください。</string>
@@ -423,7 +423,7 @@
   <string name="notification_enable_floating_lyrics">歌詞のフロート表示を有効</string>
   <string name="notification_disable_floating_lyrics">歌詞のフロート表示を無効</string>
   <string name="notification_floating_lyrics_open_hint">この通知をタップして歌詞をフローティング表示</string>
-  <string name="notification_floating_lyrics_open_app">MeiloX を開いて歌詞のフローティング表示を有効化</string>
+  <string name="notification_floating_lyrics_open_app">Luno を開いて歌詞のフローティング表示を有効化</string>
   <string name="notification_floating_lyrics_background_permission">バックグラウンドでの歌詞フローティング表示</string>
   <string name="notification_floating_lyrics_background_permission_description">通知から直接歌詞をフローティング表示するには、システム設定で「他のアプリの上に重ねて表示」を許可してください。</string>
   <string name="notification_floating_lyrics_background_permission_description_xiaomi">通知から直接歌詞をフローティング表示するには、システム設定で「他のアプリの上に重ねて表示」、次に「バックグラウンドのポップアップウィンドウ」を許可してください。</string>
@@ -615,7 +615,7 @@
   <string name="source_login_wechat">WeChat でログイン</string>
   <string name="pc_qr_login_mobile_only">モバイルサインインが必要です</string>
   <string name="netease_web_session_notice_title">モバイルサインインが利用可能になりました</string>
-  <string name="netease_web_session_notice_message">既存の Web セッションでは一部の機能に対応していない場合があります。MeiloX は Web / PC の QR 認証を含む、NetEase 公式のモバイルアカウントセッションに対応しました。電話番号でサインインして切り替えてください。新しいサインインが成功するまで、現在のセッションはサインインしたままになります。</string>
+  <string name="netease_web_session_notice_message">既存の Web セッションでは一部の機能に対応していない場合があります。Luno は Web / PC の QR 認証を含む、NetEase 公式のモバイルアカウントセッションに対応しました。電話番号でサインインして切り替えてください。新しいサインインが成功するまで、現在のセッションはサインインしたままになります。</string>
   <string name="netease_web_session_do_not_remind">今後表示しない</string>
   <string name="netease_web_session_sign_in_again">サインインし直す</string>
   <string name="done">完了</string>
@@ -1288,7 +1288,7 @@
     <string name="widget_listening">リスニング記録</string>
     <string name="widget_discover">おすすめの音楽</string>
     <string name="widget_charts">音楽チャート</string>
-    <string name="widget_open_music">MeiloX を開く</string>
+    <string name="widget_open_music">Luno を開く</string>
     <string name="widget_pins">固定した音楽</string>
     <string name="widget_no_track">再生する曲を選択</string>
     <string name="widget_no_history">最近再生した曲はありません</string>
@@ -1310,7 +1310,7 @@
     <string name="widget_pins_description">ホーム画面からお気に入りの音楽を再生できます。</string>
     <string name="widget_discover_description">音源が選んだおすすめの音楽を見つけられます。</string>
     <string name="widget_charts_description">おすすめのチャートやプレイリストをチェックできます。</string>
-    <string name="widget_open_music_description">ホーム画面から MeiloX を開きます。</string>
+    <string name="widget_open_music_description">ホーム画面から Luno を開きます。</string>
     <string name="widget_choose_music">音楽を選択</string>
     <string name="widget_play_pinned">選択した音楽を再生</string>
     <string name="widget_start_radio">ラジオを開始</string>

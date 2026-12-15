@@ -66,7 +66,7 @@ val buildCommitSha = sourceBuildMetadata[1].ifBlank {
     providers.gradleProperty("mei.buildCommitSha").orElse("").get().trim()
 }.takeIf { it.matches(Regex("[0-9a-fA-F]{40}|[0-9a-fA-F]{64}")) }.orEmpty().lowercase()
 val buildSourceDirty = sourceBuildMetadata[2].toBoolean()
-val canonicalRepositories = setOf("MeiloX/MeiloX", "NEORUAA/MeiloX")
+val canonicalRepositories = setOf("tidecall3/Luno", "MeiloX/MeiloX", "NEORUAA/MeiloX")
 val githubRepository = providers.environmentVariable("GITHUB_REPOSITORY").orElse("").get()
 val githubWorkflowPath = providers.environmentVariable("GITHUB_WORKFLOW_REF").orElse("").get().substringBefore('@')
 val isCanonicalCi = canonicalRepositories.any { repo ->
@@ -102,7 +102,7 @@ android {
     }
     defaultConfig {
         applicationId = providers.gradleProperty("mei.applicationId")
-            .orElse("com.neoruaa.meilox")
+            .orElse("com.tidecall3.luno")
             .get()
         minSdk = 31
         targetSdk = 37

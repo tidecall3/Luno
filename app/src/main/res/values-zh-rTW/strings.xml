@@ -222,7 +222,7 @@
     <string name="general_export_music_u">複製登入工作階段</string>
     <string name="general_export_music_u_description">將目前登入帳號的 MUSIC_U 值複製到剪貼簿。</string>
     <string name="clipboard_link_title">找到音樂連結</string>
-    <string name="clipboard_link_message">要在 MeiloX 中開啟剪貼簿中的連結嗎？</string>
+    <string name="clipboard_link_message">要在 Luno 中開啟剪貼簿中的連結嗎？</string>
     <string name="clipboard_listen_title">發現一起聽邀請</string>
     <string name="clipboard_listen_message">是否查看剪貼簿裡的一起聽邀請，並在加入前核對連結？</string>
     <string name="clipboard_ignore">忽略</string>
@@ -339,7 +339,7 @@
     <string name="recognition_source_microphone">麥克風</string>
     <string name="recognition_source_playback">手機內部音訊</string>
     <string name="recognition_playback_ready">在手機上播放要辨識的音樂</string>
-    <string name="recognition_playback_hint">同意 Android 擷取授權後，可以辨識允許擷取的應用程式所播放的音訊。MeiloX 只擷取聲音。</string>
+    <string name="recognition_playback_hint">同意 Android 擷取授權後，可以辨識允許擷取的應用程式所播放的音訊。Luno 只擷取聲音。</string>
     <string name="recognition_panel_channel">通知欄歌曲辨識</string>
     <string name="recognition_panel_open">開啟通知欄歌曲辨識</string>
     <string name="recognition_panel_ready">待命，點選開始後才擷取音訊</string>
@@ -349,7 +349,7 @@
     <string name="recognition_panel_reauthorize">重新授權</string>
     <string name="recognition_active">正在辨識歌曲</string>
     <string name="recognition_result_notifications">聽歌辨識結果</string>
-    <string name="recognition_notifications_disabled">在系統設定中開啟 MeiloX 的通知權限，即可在離開此頁面後收到結果。</string>
+    <string name="recognition_notifications_disabled">在系統設定中開啟 Luno 的通知權限，即可在離開此頁面後收到結果。</string>
     <string name="recognition_no_match_detail">可以播放歌曲中較清楚的片段後再試一次。</string>
     <string name="recognition_no_playback_audio">未擷取到手機內部音訊</string>
     <string name="recognition_record_permission_denied">請允許音訊錄製權限後再開始辨識歌曲。</string>
@@ -428,7 +428,7 @@
     <string name="notification_enable_floating_lyrics">開啟懸浮窗歌詞</string>
     <string name="notification_disable_floating_lyrics">關閉懸浮窗歌詞</string>
     <string name="notification_floating_lyrics_open_hint">點按此通知開啟懸浮歌詞</string>
-    <string name="notification_floating_lyrics_open_app">開啟 MeiloX 後啟用懸浮歌詞</string>
+    <string name="notification_floating_lyrics_open_app">開啟 Luno 後啟用懸浮歌詞</string>
     <string name="notification_floating_lyrics_background_permission">背景開啟懸浮歌詞</string>
     <string name="notification_floating_lyrics_background_permission_description">在系統設定中允許「顯示在其他應用程式上層」，即可從通知列直接開啟懸浮歌詞。</string>
     <string name="notification_floating_lyrics_background_permission_description_xiaomi">在系統設定中先允許「顯示在其他應用程式上層」，再允許「背景彈出介面」，即可從通知列直接開啟懸浮歌詞。</string>
@@ -620,7 +620,7 @@
     <string name="source_login_wechat">使用微信登入</string>
     <string name="pc_qr_login_mobile_only">僅限行動端工作階段</string>
     <string name="netease_web_session_notice_title">現已支援行動端登入</string>
-    <string name="netease_web_session_notice_message">你原有的網頁端工作階段可能無法使用完整功能。MeiloX 現已支援使用網易雲官方行動端工作階段登入，包括網頁 / PC 掃碼授權。建議透過手機號碼登入切換；新登入成功前會保留目前工作階段。</string>
+    <string name="netease_web_session_notice_message">你原有的網頁端工作階段可能無法使用完整功能。Luno 現已支援使用網易雲官方行動端工作階段登入，包括網頁 / PC 掃碼授權。建議透過手機號碼登入切換；新登入成功前會保留目前工作階段。</string>
     <string name="netease_web_session_do_not_remind">不再提醒</string>
     <string name="netease_web_session_sign_in_again">重新登入</string>
     <string name="done">完成</string>
@@ -1293,7 +1293,7 @@
     <string name="widget_listening">聽歌足跡</string>
     <string name="widget_discover">音樂推薦</string>
     <string name="widget_charts">音樂排行榜</string>
-    <string name="widget_open_music">開啟 MeiloX</string>
+    <string name="widget_open_music">開啟 Luno</string>
     <string name="widget_pins">釘選的音樂</string>
     <string name="widget_no_track">選擇要播放的音樂</string>
     <string name="widget_no_history">尚無播放紀錄</string>
@@ -1315,7 +1315,7 @@
     <string name="widget_pins_description">從主畫面直接播放選好的音樂。</string>
     <string name="widget_discover_description">查看目前音源為你推薦的音樂。</string>
     <string name="widget_charts_description">瀏覽音樂排行榜和歌單。</string>
-    <string name="widget_open_music_description">從主畫面開啟 MeiloX。</string>
+    <string name="widget_open_music_description">從主畫面開啟 Luno。</string>
     <string name="widget_choose_music">選擇音樂</string>
     <string name="widget_play_pinned">播放選取的音樂</string>
     <string name="widget_start_radio">開啟電台</string>

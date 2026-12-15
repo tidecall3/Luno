@@ -222,7 +222,7 @@
     <string name="general_export_music_u">Copy sign-in session</string>
     <string name="general_export_music_u_description">Copy the MUSIC_U value for the current account to the clipboard.</string>
     <string name="clipboard_link_title">Music link found</string>
-    <string name="clipboard_link_message">Open the link from your clipboard in MeiloX?</string>
+    <string name="clipboard_link_message">Open the link from your clipboard in Luno?</string>
     <string name="clipboard_listen_title">Listen Together invitation found</string>
     <string name="clipboard_listen_message">Review the invitation from your clipboard before joining?</string>
     <string name="clipboard_ignore">Ignore</string>
@@ -339,7 +339,7 @@
     <string name="recognition_source_microphone">Microphone</string>
     <string name="recognition_source_playback">Internal audio</string>
     <string name="recognition_playback_ready">Play audio on this device</string>
-    <string name="recognition_playback_hint">Approve the Android capture prompt to listen to audio from apps that allow capture. MeiloX captures audio only.</string>
+    <string name="recognition_playback_hint">Approve the Android capture prompt to listen to audio from apps that allow capture. Luno captures audio only.</string>
     <string name="recognition_panel_channel">Song recognition controls</string>
     <string name="recognition_panel_open">Open notification controls</string>
     <string name="recognition_panel_ready">Ready to recognize music</string>
@@ -349,7 +349,7 @@
     <string name="recognition_panel_reauthorize">Grant access again</string>
     <string name="recognition_active">Recognizing music</string>
     <string name="recognition_result_notifications">Song recognition results</string>
-    <string name="recognition_notifications_disabled">Allow MeiloX notifications in Android settings to receive results outside this screen.</string>
+    <string name="recognition_notifications_disabled">Allow Luno notifications in Android settings to receive results outside this screen.</string>
     <string name="recognition_no_match_detail">Play a clear part of the song and try again.</string>
     <string name="recognition_no_playback_audio">No internal audio captured</string>
     <string name="recognition_record_permission_denied">Allow audio recording to start song recognition.</string>
@@ -428,7 +428,7 @@
     <string name="notification_enable_floating_lyrics">Enable floating lyrics</string>
     <string name="notification_disable_floating_lyrics">Disable floating lyrics</string>
     <string name="notification_floating_lyrics_open_hint">Tap this notification to open floating lyrics</string>
-    <string name="notification_floating_lyrics_open_app">Open MeiloX to enable floating lyrics</string>
+    <string name="notification_floating_lyrics_open_app">Open Luno to enable floating lyrics</string>
     <string name="notification_floating_lyrics_background_permission">Background floating lyrics</string>
     <string name="notification_floating_lyrics_background_permission_description">Allow “Display over other apps” in system settings to open floating lyrics directly from notifications.</string>
     <string name="notification_floating_lyrics_background_permission_description_xiaomi">Allow “Display over other apps”, then “Background pop-up windows” in system settings to open floating lyrics directly from notifications.</string>
@@ -620,7 +620,7 @@
     <string name="source_login_wechat">Sign In with WeChat</string>
     <string name="pc_qr_login_mobile_only">Requires mobile sign-in</string>
     <string name="netease_web_session_notice_title">Mobile Sign-In Is Now Available</string>
-    <string name="netease_web_session_notice_message">Your existing web session may not support all features. MeiloX now supports official NetEase mobile account sessions, including Web / PC QR authorization. Sign in with your phone to switch. Your current session stays signed in until the new sign-in succeeds.</string>
+    <string name="netease_web_session_notice_message">Your existing web session may not support all features. Luno now supports official NetEase mobile account sessions, including Web / PC QR authorization. Sign in with your phone to switch. Your current session stays signed in until the new sign-in succeeds.</string>
     <string name="netease_web_session_do_not_remind">Do Not Remind Again</string>
     <string name="netease_web_session_sign_in_again">Sign In Again</string>
     <string name="done">Done</string>
@@ -1208,7 +1208,7 @@
     <string name="widget_listening">Listening Activity</string>
     <string name="widget_discover">Music Recommendations</string>
     <string name="widget_charts">Music Charts</string>
-    <string name="widget_open_music">Open MeiloX</string>
+    <string name="widget_open_music">Open Luno</string>
     <string name="widget_pins">Pinned Music</string>
     <string name="widget_no_track">Choose music to play</string>
     <string name="widget_no_history">No recently played music</string>
@@ -1230,7 +1230,7 @@
     <string name="widget_pins_description">Play a favorite selection from the home screen.</string>
     <string name="widget_discover_description">Find music suggested by your music source.</string>
     <string name="widget_charts_description">Explore recommended charts and playlists.</string>
-    <string name="widget_open_music_description">Open MeiloX from the home screen.</string>
+    <string name="widget_open_music_description">Open Luno from the home screen.</string>
     <string name="widget_choose_music">Choose music</string>
     <string name="widget_play_pinned">Play selection</string>
     <string name="widget_start_radio">Start radio</string>
